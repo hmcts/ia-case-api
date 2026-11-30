@@ -8,11 +8,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-
-import lombok.extern.slf4j.Slf4j;
 import uk.gov.hmcts.reform.iacaseapi.domain.entities.HearingCentre;
 
-@Slf4j
 public class HearingCentreFinder {
 
     private static final Pattern POSTCODE_AREA_PATTERN = Pattern.compile("([A-Za-z]+).*");
@@ -68,12 +65,6 @@ public class HearingCentreFinder {
 
     public HearingCentre findByDetentionFacility(String detentionFacilityName) {
 
-        hearingCentreMappings.entrySet().stream().forEach(hc -> {
-            log.info("hearingCentre: {}", hc.getKey());
-            hc.getValue().stream().forEach(detentionFacility -> {
-                log.info("detention facility: {}", detentionFacility);
-            });
-        });
         Optional<HearingCentre> hearingCentre = hearingCentreMappings.entrySet().stream()
                 .filter(mapping -> mapping.getValue().contains(
                         detentionFacilityName)).map(Map.Entry::getKey).findFirst();
@@ -84,7 +75,6 @@ public class HearingCentreFinder {
 
         }
 
-        log.error("Hearing centre for '{}' not found", detentionFacilityName);
         throw new RuntimeException("Prison or Immigration Removal Centre is not mapped to a Hearing Centre");
 
     }
@@ -102,22 +92,22 @@ public class HearingCentreFinder {
 
     public boolean isListingOnlyHearingCentre(HearingCentre hearingCentre) {
         return Arrays.asList(
-            HearingCentre.COVENTRY,
-            HearingCentre.GLASGOW_TRIBUNALS_CENTRE,
-            HearingCentre.NEWCASTLE,
-            HearingCentre.BELFAST,
-            HearingCentre.NOTTINGHAM,
-            HearingCentre.HARMONDSWORTH,
-            HearingCentre.HENDON,
-            HearingCentre.KIRKLEES,
-            HearingCentre.YARLS_WOOD,
-            HearingCentre.BRADFORD_KEIGHLEY,
-            HearingCentre.MCC_MINSHULL,
-            HearingCentre.MCC_CROWN_SQUARE,
-            HearingCentre.MANCHESTER_MAGS,
-            HearingCentre.NTH_TYNE_MAGS,
-            HearingCentre.LEEDS_MAGS,
-            HearingCentre.ALLOA_SHERRIF).contains(hearingCentre);
+                HearingCentre.COVENTRY,
+                HearingCentre.GLASGOW_TRIBUNALS_CENTRE,
+                HearingCentre.NEWCASTLE,
+                HearingCentre.BELFAST,
+                HearingCentre.NOTTINGHAM,
+                HearingCentre.HARMONDSWORTH,
+                HearingCentre.HENDON,
+                HearingCentre.KIRKLEES,
+                HearingCentre.YARLS_WOOD,
+                HearingCentre.BRADFORD_KEIGHLEY,
+                HearingCentre.MCC_MINSHULL,
+                HearingCentre.MCC_CROWN_SQUARE,
+                HearingCentre.MANCHESTER_MAGS,
+                HearingCentre.NTH_TYNE_MAGS,
+                HearingCentre.LEEDS_MAGS,
+                HearingCentre.ALLOA_SHERRIF).contains(hearingCentre);
 
     }
 }
