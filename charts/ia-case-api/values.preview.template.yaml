@@ -457,6 +457,7 @@ ia-bail-case-api:
   enabled: true
   java:
     imagePullPolicy: Always
+    # image: hmctsprod.azurecr.io/ia/bail-case-api:latest
     image: hmctsprod.azurecr.io/ia/bail-case-api:latest
     applicationPort: 8686
     releaseNameOverride: ${SERVICE_NAME}-bail-case-api
