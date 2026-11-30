@@ -683,8 +683,9 @@ ia-aip-frontend:
       MICROSERVICE: iac
       CCD_API_URL: http://{{ .Release.Name }}-ccd-data-store-api
       DOC_MANAGEMENT_URL: "http://dm-store-aat.service.core-compute-aat.internal"
-      #IA_CASE_PAYMENTS_API_URL: https://${SERVICE_NAME}-payments-api.preview.platform.hmcts.net
+      IA_CASE_PAYMENTS_API_URL: https://${SERVICE_NAME}-payments-api.preview.platform.hmcts.net
       PAYMENTS_API_URL: http://payment-api-aat.service.core-compute-aat.internal
+      REF_DATA_API_URL: "http://rd-commondata-api-aat.service.core-compute-aat.internal"
       DOCMOSIS_RENDER_URL: "https://docmosis.aat.platform.hmcts.net/rs/render"
       IDAM_WEB_URL: https://idam-web-public.aat.platform.hmcts.net
       IDAM_API_URL: https://idam-api.aat.platform.hmcts.net
