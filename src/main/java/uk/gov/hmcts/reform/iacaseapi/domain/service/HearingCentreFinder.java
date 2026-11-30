@@ -68,6 +68,12 @@ public class HearingCentreFinder {
 
     public HearingCentre findByDetentionFacility(String detentionFacilityName) {
 
+        hearingCentreMappings.entrySet().stream().forEach(hc -> {
+            log.info("hearingCentre: {}", hc.getKey());
+            hc.getValue().stream().forEach(detentionFacility -> {
+                log.info("detention facility: {}", detentionFacility);
+            });
+        });
         Optional<HearingCentre> hearingCentre = hearingCentreMappings.entrySet().stream()
                 .filter(mapping -> mapping.getValue().contains(
                         detentionFacilityName)).map(Map.Entry::getKey).findFirst();
