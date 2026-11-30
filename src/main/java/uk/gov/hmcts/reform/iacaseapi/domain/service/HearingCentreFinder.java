@@ -8,8 +8,11 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+
+import lombok.extern.slf4j.Slf4j;
 import uk.gov.hmcts.reform.iacaseapi.domain.entities.HearingCentre;
 
+@Slf4j
 public class HearingCentreFinder {
 
     private static final Pattern POSTCODE_AREA_PATTERN = Pattern.compile("([A-Za-z]+).*");
@@ -75,6 +78,7 @@ public class HearingCentreFinder {
 
         }
 
+        log.error("Hearing centre for '{}' not found", detentionFacilityName);
         throw new RuntimeException("Prison or Immigration Removal Centre is not mapped to a Hearing Centre");
 
     }
