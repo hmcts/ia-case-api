@@ -8,10 +8,10 @@ import com.github.tomakehurst.wiremock.WireMockServer;
 import com.github.tomakehurst.wiremock.http.RequestMethod;
 import com.github.tomakehurst.wiremock.stubbing.StubMapping;
 
-public interface WithServiceAuthStub {
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
 
-    String SERVICE_TOKEN =
-        "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwiaWF0IjoxNTE2MjM5MDIyfQ.L8i6g3PfcHlioHCCPURC9pmXT7gdJpx3kOoyAfNUwCc";
+public interface WithServiceAuthStub {
 
     default void addServiceAuthStub(WireMockServer server) {
 
@@ -22,7 +22,7 @@ public interface WithServiceAuthStub {
                 aResponse()
                     .withStatus(200)
                     .withHeader("Content-Type", "application/json")
-                    .withBody(SERVICE_TOKEN)
+                    .withBody(buildServiceJwtToken())
                     .build()));
 
         server.addStubMapping(
@@ -35,5 +35,19 @@ public interface WithServiceAuthStub {
                     .withBody("ia")
                     .build()));
 
+    }
+
+    private String buildServiceJwtToken() {
+        Base64.Encoder encoder = Base64.getUrlEncoder().withoutPadding();
+        String header = encoder.encodeToString(
+            "{\"alg\":\"HS256\",\"typ\":\"JWT\"}".getBytes(StandardCharsets.UTF_8)
+        );
+        long expiry = (System.currentTimeMillis() / 1000) + 3600;
+        String payload = encoder.encodeToString(
+            ("{\"sub\":\"IA\",\"exp\":" + expiry + "}"
+        ).getBytes(StandardCharsets.UTF_8));
+        String signature = encoder.encodeToString("signature".getBytes(StandardCharsets.UTF_8));
+
+        return header + "." + payload + "." + signature;
     }
 }
