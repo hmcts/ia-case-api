@@ -533,6 +533,7 @@ class SendNotificationHandlerTest {
         Event.DECIDE_COSTS_APPLICATION,
         Event.DECIDE_FTPA_APPLICATION,
         Event.UPDATE_TRIBUNAL_DECISION,
+        Event.UPDATE_FTPA_DECISION,
         Event.REQUEST_RESPONSE_REVIEW,
         Event.RECORD_REMISSION_REMINDER,
         Event.MARK_APPEAL_AS_REMITTED,
