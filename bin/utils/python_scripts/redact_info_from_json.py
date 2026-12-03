@@ -43,6 +43,7 @@ def redact_values_from_json(file_path, keys_to_redact):
 
     with open(output_file_path, 'w') as output_file:
         json.dump(json_data, output_file, indent=2)
+    os.remove(file_path)
 
 
 def redact_values(json_data, keys_to_redact):
@@ -168,9 +169,9 @@ def replace_specific_field_in_csv_file_of_jsons(
 # example usage
 
 # will use command line argument as filepath if passed in
-# redact_values_from_json(
-#     var1 if var1 else 'latest_data.json', replace_mapping_keys
-# )
+redact_values_from_json(
+    var1 if var1 else 'latest_data.json', replace_mapping_keys
+)
 
 # redact_values_from_csv(
 #     'case_event_202401261547.csv')
