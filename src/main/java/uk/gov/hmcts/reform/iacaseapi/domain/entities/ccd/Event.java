@@ -186,6 +186,7 @@ public enum Event {
     FORCE_CASE_TO_PREPARE_FOR_HEARING("forceCaseToPrepareForHearing"),
     GENERATE_PIN_IN_POST("generatePinInPost"),
     UPDATE_FTPA_DECISION("updateFtpaDecision"),
+    CONFIRM_HO_REVIEW_MAINTAINED("confirmHOReviewMaintained"),
 
     @JsonEnumDefaultValue
     UNKNOWN("unknown");
