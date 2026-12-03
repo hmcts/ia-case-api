@@ -620,7 +620,7 @@ class SendNotificationHandlerTest {
         Event.SEND_LATE_TIMELINE_NOTICE,
         Event.COMPLETE_CASE_REVIEW,
         Event.REVIEW_HEARING_REQUIREMENTS,
-        Event.UPDATE_FTPA_DECISION
+        Event.UPDATE_FTPA_DECISION,
         Event.CONFIRM_HO_REVIEW_MAINTAINED
     );
 
