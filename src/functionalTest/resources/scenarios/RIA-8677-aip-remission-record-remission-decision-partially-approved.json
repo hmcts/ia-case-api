@@ -20,7 +20,9 @@
           "amountLeftToPay": "4000",
           "feeAmountGbp": "14000",
           "decisionHearingFeeOption": "decisionWithHearing",
-          "sendDirectionActionAvailable": "No"
+          "sendDirectionActionAvailable": "No",
+          "hasServiceRequestAlready": "Yes",
+          "serviceRequestReference": "2026-1234123451234"
         }
       }
     }
