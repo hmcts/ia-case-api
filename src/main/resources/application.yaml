@@ -292,8 +292,6 @@ security:
       - "respondToCosts"
       - "addEvidenceForCosts"
       - "queryManagementRaiseQuery"
-    caseworker-ia-admofficer:
-      - "queryManagementRespondQuery"
     tribunal-caseworker:
       - "appellantInPersonManual"
       - "moveToPaymentPending"
@@ -495,6 +493,7 @@ security:
       - "sendPipToNonLegalRep"
       - "joinAppealConfirmation"
       - "generatePinInPost"
+      - "queryManagementRespondQuery"
     senior-tribunal-caseworker:
       - "appellantInPersonManual"
       - "moveToPaymentPending"
@@ -676,6 +675,7 @@ security:
       - "joinAppealConfirmation"
       - "requestRespondentEvidence"
       - "generatePinInPost"
+      - "queryManagementRespondQuery"
     ctsc:
       - "appellantInPersonManual"
       - "startAppeal"
@@ -833,6 +833,7 @@ security:
       - "joinAppealConfirmation"
       - "requestRespondentEvidence"
       - "generatePinInPost"
+      - "queryManagementRespondQuery"
     national-business-centre:
       - "appellantInPersonManual"
       - "startAppeal"
@@ -910,6 +911,7 @@ security:
       - "joinAppealConfirmation"
       - "requestRespondentEvidence"
       - "generatePinInPost"
+      - "queryManagementRespondQuery"
     challenged-access-ctsc:
       - "appellantInPersonManual"
       - "startAppeal"
@@ -987,6 +989,7 @@ security:
       - "joinAppealConfirmation"
       - "requestRespondentEvidence"
       - "generatePinInPost"
+      - "queryManagementRespondQuery"
     challenged-access-admin:
       - "appellantInPersonManual"
       - "startAppeal"
@@ -1065,6 +1068,7 @@ security:
       - "joinAppealConfirmation"
       - "requestRespondentEvidence"
       - "generatePinInPost"
+      - "queryManagementRespondQuery"
     caseworker-ia-homeofficeapc:
       - "uploadHomeOfficeBundle"
       - "uploadAdditionalEvidenceHomeOffice"
@@ -1127,6 +1131,8 @@ security:
       - "joinAppealConfirmation"
       - "nlrDetailsUpdated"
       - "removeNonLegalRep"
+      - "queryManagementRaiseQuery"
+      - "queryManagementRespondQuery"
     caseworker-ia-iacjudge:
       - "generateDecisionAndReasons"
       - "endAppeal"
