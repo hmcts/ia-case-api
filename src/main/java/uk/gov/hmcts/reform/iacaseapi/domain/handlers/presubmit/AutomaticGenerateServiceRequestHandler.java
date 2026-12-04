@@ -6,6 +6,7 @@ import static uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefin
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import uk.gov.hmcts.reform.iacaseapi.domain.entities.AppealType;
@@ -19,6 +20,7 @@ import uk.gov.hmcts.reform.iacaseapi.domain.handlers.HandlerUtils;
 import uk.gov.hmcts.reform.iacaseapi.domain.handlers.PreSubmitCallbackHandler;
 import uk.gov.hmcts.reform.iacaseapi.domain.service.FeePayment;
 
+@Slf4j
 @Component
 public class AutomaticGenerateServiceRequestHandler implements PreSubmitCallbackHandler<AsylumCase> {
 
@@ -66,7 +68,14 @@ public class AutomaticGenerateServiceRequestHandler implements PreSubmitCallback
             throw new IllegalStateException("Cannot handle callback");
         }
 
-        AsylumCase asylumCase = feePayment.aboutToSubmit(callback);
+        AsylumCase asylumCase = callback.getCaseDetails().getCaseData();
+
+        try {
+            asylumCase = feePayment.aboutToSubmit(callback);
+        } catch (Exception e) {
+            log.error("Failed to generate service request for case {}: {}",
+                callback.getCaseDetails().getId(), e.getMessage(), e);
+        }
 
         return new PreSubmitCallbackResponse<>(asylumCase);
     }

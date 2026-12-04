@@ -195,6 +195,21 @@ class AutomaticGenerateServiceRequestHandlerTest {
     }
 
     @Test
+    void should_complete_successfully_when_fee_payment_fails() {
+        when(asylumCase.read(JOURNEY_TYPE, JourneyType.class)).thenReturn(Optional.empty());
+        when(asylumCase.read(APPEAL_TYPE, AppealType.class)).thenReturn(Optional.of(AppealType.EA));
+        when(asylumCase.read(IS_ADMIN, YesOrNo.class)).thenReturn(Optional.of(NO));
+
+        when(feePayment.aboutToSubmit(callback)).thenThrow(new RuntimeException("Payment service unavailable"));
+
+        PreSubmitCallbackResponse<AsylumCase> response = handler.handle(PreSubmitCallbackStage.ABOUT_TO_SUBMIT, callback);
+
+        assertNotNull(response);
+        assertThat(response.getData()).isEqualTo(asylumCase);
+        verify(feePayment).aboutToSubmit(callback);
+    }
+
+    @Test
     void handling_should_throw_if_cannot_handle() {
         when(asylumCase.read(JOURNEY_TYPE, JourneyType.class)).thenReturn(Optional.of(JourneyType.AIP));
         when(asylumCase.read(APPEAL_TYPE, AppealType.class)).thenReturn(Optional.of(AppealType.EA));
