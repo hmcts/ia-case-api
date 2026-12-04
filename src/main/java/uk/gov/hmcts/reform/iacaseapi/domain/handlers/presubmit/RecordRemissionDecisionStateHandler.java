@@ -58,7 +58,7 @@ public class RecordRemissionDecisionStateHandler implements PreSubmitCallbackSta
             throw new IllegalStateException("Cannot handle callback");
         }
 
-        AsylumCase asylumCase =
+        final AsylumCase asylumCase =
             callback
                 .getCaseDetails()
                 .getCaseData();
