@@ -10,6 +10,8 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefinition.ALL_FTPA_APPELLANT_DECISION_DOCS;
+import static uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefinition.ALL_FTPA_RESPONDENT_DECISION_DOCS;
+import static uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefinition.FTPA_APPLICATION_RESPONDENT_DOCUMENT;
 import static uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefinition.FTPA_APPELLANT_RJ_DECISION_OUTCOME_TYPE;
 import static uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefinition.FTPA_APPELLANT_DECISION_DOCUMENT;
 import static uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefinition.FTPA_APPLICATION_APPELLANT_DOCUMENT;
@@ -116,6 +118,29 @@ class EditFtpaDecisionHandlerTest {
         verify(ftpaDisplayService).mapFtpaDecision(false, asylumCase, "APPELLANT", ftpaApplication);
         verify(asylumCase).write(FTPA_LIST, ftpaList);
         verify(resolver).clearUpdateFtpaDecisionFields(asylumCase);
+    }
+
+    @Test
+    void should_add_new_document_to_appellant_section_when_respondent_ftpa() {
+        List<IdValue<DocumentWithMetadata>> appendedDocs = List.of(new IdValue<>("1", documentWithMetadata));
+
+        when(resolver.getApplicantType(asylumCase)).thenReturn(Optional.of("respondent"));
+        when(asylumCase.read(FTPA_APPLICATION_RESPONDENT_DOCUMENT, Document.class)).thenReturn(Optional.of(document));
+        when(resolver.isDecisionChanged(asylumCase)).thenReturn(false);
+        when(resolver.isDocumentUploaded(asylumCase)).thenReturn(true);
+        when(asylumCase.read(FTPA_DECISION_AND_REASONS_DOC_UPLOAD, Document.class)).thenReturn(Optional.of(document));
+        when(asylumCase.read(SUMMARISE_FTPA_DECISION_AND_REASONS_DOCUMENT, String.class))
+            .thenReturn(Optional.of("summary"));
+        when(documentReceiver.receive(document, "summary", DocumentTag.FTPA_DECISION_AND_REASONS))
+            .thenReturn(documentWithMetadata);
+        when(documentsAppender.append(any(), eq(List.of(documentWithMetadata)))).thenReturn(appendedDocs);
+
+        handler.handle(PreSubmitCallbackStage.ABOUT_TO_SUBMIT, callback);
+
+        verify(asylumCase).read(ALL_FTPA_APPELLANT_DECISION_DOCS);
+        verify(asylumCase).write(ALL_FTPA_APPELLANT_DECISION_DOCS, appendedDocs);
+        verify(asylumCase, never()).write(eq(ALL_FTPA_RESPONDENT_DECISION_DOCS), any());
+        verify(asylumCase).write(FTPA_APPLICATION_RESPONDENT_DOCUMENT, document);
     }
 
     @Test

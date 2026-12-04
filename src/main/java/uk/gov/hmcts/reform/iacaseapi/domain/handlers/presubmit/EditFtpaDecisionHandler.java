@@ -3,6 +3,7 @@ package uk.gov.hmcts.reform.iacaseapi.domain.handlers.presubmit;
 import static java.util.Collections.emptyList;
 import static java.util.Collections.singletonList;
 import static java.util.Objects.requireNonNull;
+import static uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefinition.ALL_FTPA_APPELLANT_DECISION_DOCS;
 import static uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefinition.FTPA_DECISION_AND_REASONS_DOC_UPLOAD;
 import static uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefinition.FTPA_FIRST_DECISION;
 import static uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefinition.FTPA_LIST;
@@ -159,7 +160,7 @@ public class EditFtpaDecisionHandler implements PreSubmitCallbackHandler<AsylumC
             .orElseThrow(() -> new IllegalStateException("summariseFtpaDecisionAndReasonsDocument is not present"));
 
         final Optional<List<IdValue<DocumentWithMetadata>>> maybeFtpaDecisionDocuments =
-            asylumCase.read(valueOf("ALL_FTPA_%s_DECISION_DOCS".formatted(party)));
+            asylumCase.read(ALL_FTPA_APPELLANT_DECISION_DOCS);
         final List<IdValue<DocumentWithMetadata>> existingFtpaDecisionDocuments =
             maybeFtpaDecisionDocuments.orElse(emptyList());
 
@@ -170,7 +171,7 @@ public class EditFtpaDecisionHandler implements PreSubmitCallbackHandler<AsylumC
         );
 
         asylumCase.write(
-            valueOf("ALL_FTPA_%s_DECISION_DOCS".formatted(party)),
+            ALL_FTPA_APPELLANT_DECISION_DOCS,
             documentsAppender.append(existingFtpaDecisionDocuments, singletonList(correctedDecisionDocument))
         );
 
