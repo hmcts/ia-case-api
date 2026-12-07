@@ -55,7 +55,6 @@ public class AutomaticGenerateServiceRequestHandler implements PreSubmitCallback
         AsylumCase asylumCase = callback.getCaseDetails().getCaseData();
         return Arrays.asList(Event.SUBMIT_APPEAL, Event.RECORD_REMISSION_DECISION).contains(callback.getEvent())
                && isEaHuPaEu(asylumCase)
-               && !HandlerUtils.isAipJourney(asylumCase)
                && !HandlerUtils.isInternalCase(asylumCase);
     }
 
