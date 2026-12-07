@@ -19,7 +19,10 @@ import static uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefin
 import static uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefinition.FTPA_FIRST_DECISION;
 import static uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefinition.FTPA_LIST;
 import static uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefinition.FTPA_SECOND_DECISION;
+import static uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefinition.FTPA_APPELLANT_DECISION_OUTCOME_TYPE;
+import static uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefinition.FTPA_RESPONDENT_DECISION_OUTCOME_TYPE;
 import static uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefinition.IS_APPELLANT_FTPA_DECISION_VISIBLE_TO_ALL;
+import static uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefinition.IS_RESPONDENT_FTPA_DECISION_VISIBLE_TO_ALL;
 import static uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefinition.SECOND_FTPA_DECISION_EXISTS;
 import static uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefinition.SUMMARISE_FTPA_DECISION_AND_REASONS_DOCUMENT;
 import static uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefinition.UPDATE_FTPA_DECISION_OUTCOME_TYPE;
@@ -141,6 +144,34 @@ class EditFtpaDecisionHandlerTest {
         verify(asylumCase).write(ALL_FTPA_APPELLANT_DECISION_DOCS, appendedDocs);
         verify(asylumCase, never()).write(eq(ALL_FTPA_RESPONDENT_DECISION_DOCS), any());
         verify(asylumCase).write(FTPA_APPLICATION_RESPONDENT_DOCUMENT, document);
+    }
+
+    @Test
+    void should_update_only_respondent_when_judge_selects_respondent() {
+        FtpaApplications appellantApplication = FtpaApplications.builder().ftpaApplicant("appellant").build();
+        FtpaApplications respondentApplication = FtpaApplications.builder().ftpaApplicant("respondent").build();
+        List<IdValue<FtpaApplications>> ftpaList = List.of(
+            new IdValue<>("1", appellantApplication),
+            new IdValue<>("2", respondentApplication));
+
+        when(resolver.getApplicantType(asylumCase)).thenReturn(Optional.of("respondent"));
+        when(resolver.isDecisionChanged(asylumCase)).thenReturn(true);
+        when(resolver.isDocumentUploaded(asylumCase)).thenReturn(false);
+        when(resolver.getCurrentOutcomeField(asylumCase, "respondent"))
+            .thenReturn(FTPA_RESPONDENT_DECISION_OUTCOME_TYPE);
+        when(asylumCase.read(UPDATE_FTPA_DECISION_OUTCOME_TYPE, String.class)).thenReturn(Optional.of("refused"));
+        when(asylumCase.read(FTPA_LIST)).thenReturn(Optional.of(ftpaList));
+
+        handler.handle(PreSubmitCallbackStage.ABOUT_TO_SUBMIT, callback);
+
+        verify(asylumCase).write(FTPA_RESPONDENT_DECISION_OUTCOME_TYPE, "refused");
+        verify(asylumCase).write(IS_RESPONDENT_FTPA_DECISION_VISIBLE_TO_ALL, YesOrNo.NO);
+        verify(ftpaDisplayService).mapFtpaDecision(false, asylumCase, "RESPONDENT", respondentApplication);
+        verify(resolver, never()).getCurrentOutcomeField(asylumCase, "appellant");
+        verify(asylumCase, never()).write(eq(FTPA_APPELLANT_DECISION_OUTCOME_TYPE), any());
+        verify(asylumCase, never()).write(eq(FTPA_APPELLANT_RJ_DECISION_OUTCOME_TYPE), any());
+        verify(asylumCase, never()).write(eq(IS_APPELLANT_FTPA_DECISION_VISIBLE_TO_ALL), any());
+        verify(ftpaDisplayService, never()).mapFtpaDecision(anyBoolean(), any(), eq("APPELLANT"), any());
     }
 
     @Test
