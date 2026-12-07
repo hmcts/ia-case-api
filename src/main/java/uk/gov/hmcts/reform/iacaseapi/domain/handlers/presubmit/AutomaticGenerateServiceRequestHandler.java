@@ -2,22 +2,21 @@ package uk.gov.hmcts.reform.iacaseapi.domain.handlers.presubmit;
 
 import static java.util.Objects.requireNonNull;
 import static uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefinition.APPEAL_TYPE;
-import static uk.gov.hmcts.reform.iacaseapi.domain.entities.ccd.Event.SUBMIT_APPEAL;
-import static uk.gov.hmcts.reform.iacaseapi.domain.handlers.HandlerUtils.isInternalCase;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import uk.gov.hmcts.reform.iacaseapi.domain.entities.AppealType;
-
 import uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCase;
 import uk.gov.hmcts.reform.iacaseapi.domain.entities.ccd.Event;
 import uk.gov.hmcts.reform.iacaseapi.domain.entities.ccd.callback.Callback;
 import uk.gov.hmcts.reform.iacaseapi.domain.entities.ccd.callback.DispatchPriority;
 import uk.gov.hmcts.reform.iacaseapi.domain.entities.ccd.callback.PreSubmitCallbackResponse;
 import uk.gov.hmcts.reform.iacaseapi.domain.entities.ccd.callback.PreSubmitCallbackStage;
+import uk.gov.hmcts.reform.iacaseapi.domain.handlers.HandlerUtils;
 import uk.gov.hmcts.reform.iacaseapi.domain.handlers.PreSubmitCallbackHandler;
 import uk.gov.hmcts.reform.iacaseapi.domain.service.FeePayment;
 
@@ -49,16 +48,15 @@ public class AutomaticGenerateServiceRequestHandler implements PreSubmitCallback
         requireNonNull(callbackStage, "callbackStage must not be null");
         requireNonNull(callback, "callback must not be null");
 
-        AsylumCase asylumCase = callback.getCaseDetails().getCaseData();
-        Event event = callback.getEvent();
-
         if (callbackStage != PreSubmitCallbackStage.ABOUT_TO_SUBMIT || !isFeePaymentEnabled) {
             return false;
         }
 
-        return event == SUBMIT_APPEAL
+        AsylumCase asylumCase = callback.getCaseDetails().getCaseData();
+        return Arrays.asList(Event.SUBMIT_APPEAL, Event.RECORD_REMISSION_DECISION).contains(callback.getEvent())
                && isEaHuPaEu(asylumCase)
-               && !isInternalCase(asylumCase);
+               && !HandlerUtils.isAipJourney(asylumCase)
+               && !HandlerUtils.isInternalCase(asylumCase);
     }
 
     @Override
@@ -70,10 +68,14 @@ public class AutomaticGenerateServiceRequestHandler implements PreSubmitCallback
             throw new IllegalStateException("Cannot handle callback");
         }
 
-        // TODO: remove log
-        log.info("PreSubmit Callback to ia-case-payments-api to generate service request for case {}",
-                callback.getCaseDetails().getId());
-        AsylumCase asylumCase = feePayment.aboutToSubmit(callback);
+        AsylumCase asylumCase = callback.getCaseDetails().getCaseData();
+
+        try {
+            asylumCase = feePayment.aboutToSubmit(callback);
+        } catch (Exception e) {
+            log.error("Failed to generate service request for case {}: {}",
+                callback.getCaseDetails().getId(), e.getMessage(), e);
+        }
 
         return new PreSubmitCallbackResponse<>(asylumCase);
     }
