@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -162,6 +163,21 @@ class AutomaticGenerateServiceRequestHandlerTest {
         assertFalse(handler.canHandle(PreSubmitCallbackStage.ABOUT_TO_SUBMIT, callback));
     }
 
+    @ParameterizedTest
+    @MethodSource("supportedEvents")
+    void should_not_handle_when_appeal_type_not_present(Event event) {
+        reset(callback);
+        when(callback.getCaseDetails()).thenReturn(caseDetails);
+        when(callback.getEvent()).thenReturn(event);
+        when(caseDetails.getCaseData()).thenReturn(asylumCase);
+
+        when(asylumCase.read(JOURNEY_TYPE, JourneyType.class)).thenReturn(Optional.empty());
+        when(asylumCase.read(APPEAL_TYPE, AppealType.class)).thenReturn(Optional.empty());
+        when(asylumCase.read(IS_ADMIN, YesOrNo.class)).thenReturn(Optional.of(NO));
+
+        assertFalse(handler.canHandle(PreSubmitCallbackStage.ABOUT_TO_SUBMIT, callback));
+    }
+
     @Test
     void should_not_handle_when_fee_payment_disabled() {
         when(asylumCase.read(JOURNEY_TYPE, JourneyType.class)).thenReturn(Optional.empty());
@@ -176,7 +192,7 @@ class AutomaticGenerateServiceRequestHandlerTest {
 
     @ParameterizedTest
     @MethodSource("supportedEvents")
-    void should_call_payment_service_when_handling(Event event) {
+    void should_call_payment_service_and_return_updated_case(Event event) {
         reset(callback);
         when(callback.getCaseDetails()).thenReturn(caseDetails);
         when(callback.getEvent()).thenReturn(event);
@@ -186,11 +202,13 @@ class AutomaticGenerateServiceRequestHandlerTest {
         when(asylumCase.read(APPEAL_TYPE, AppealType.class)).thenReturn(Optional.of(AppealType.EA));
         when(asylumCase.read(IS_ADMIN, YesOrNo.class)).thenReturn(Optional.of(NO));
 
-        when(feePayment.aboutToSubmit(callback)).thenReturn(asylumCase);
+        AsylumCase updatedAsylumCase = mock(AsylumCase.class);
+        when(feePayment.aboutToSubmit(callback)).thenReturn(updatedAsylumCase);
 
         PreSubmitCallbackResponse<AsylumCase> response = handler.handle(PreSubmitCallbackStage.ABOUT_TO_SUBMIT, callback);
 
         assertNotNull(response);
+        assertThat(response.getData()).isEqualTo(updatedAsylumCase);
         verify(feePayment).aboutToSubmit(callback);
     }
 
