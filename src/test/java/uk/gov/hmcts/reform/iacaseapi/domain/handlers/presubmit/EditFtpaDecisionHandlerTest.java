@@ -124,6 +124,35 @@ class EditFtpaDecisionHandlerTest {
     }
 
     @Test
+    void should_clear_previous_rule_35_display_fields_when_decision_changed() {
+        FtpaApplications ftpaApplication = FtpaApplications.builder()
+            .ftpaApplicant("appellant")
+            .ftpaDecisionOutcomeTypeR35("Review decision under rule 35")
+            .ftpaR35Document(document)
+            .ftpaDecisionObjections("objections")
+            .ftpaDecisionLstIns("listing instructions")
+            .build();
+        List<IdValue<FtpaApplications>> ftpaList = List.of(new IdValue<>("1", ftpaApplication));
+
+        when(asylumCase.read(FTPA_APPLICATION_APPELLANT_DOCUMENT, Document.class)).thenReturn(Optional.of(document));
+        when(resolver.isDecisionChanged(asylumCase)).thenReturn(true);
+        when(resolver.getCurrentOutcomeField(asylumCase, "appellant"))
+            .thenReturn(FTPA_APPELLANT_RJ_DECISION_OUTCOME_TYPE);
+        when(asylumCase.read(UPDATE_FTPA_DECISION_OUTCOME_TYPE, String.class))
+            .thenReturn(Optional.of("partiallyGranted"));
+        when(asylumCase.read(FTPA_LIST)).thenReturn(Optional.of(ftpaList));
+
+        handler.handle(PreSubmitCallbackStage.ABOUT_TO_SUBMIT, callback);
+
+        assertThat(ftpaApplication.getFtpaDecisionOutcomeTypeR35()).isNull();
+        assertThat(ftpaApplication.getFtpaR35Document()).isNull();
+        assertThat(ftpaApplication.getFtpaDecisionObjections()).isNull();
+        assertThat(ftpaApplication.getFtpaDecisionLstIns()).isNull();
+        verify(ftpaDisplayService).mapFtpaDecision(false, asylumCase, "APPELLANT", ftpaApplication);
+        verify(asylumCase).write(FTPA_LIST, ftpaList);
+    }
+
+    @Test
     void should_add_new_document_to_respondent_section_when_respondent_ftpa() {
         List<IdValue<DocumentWithMetadata>> appendedDocs = List.of(new IdValue<>("1", documentWithMetadata));
 

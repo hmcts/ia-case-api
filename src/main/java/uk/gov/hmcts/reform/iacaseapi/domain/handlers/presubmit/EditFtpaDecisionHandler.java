@@ -88,7 +88,9 @@ public class EditFtpaDecisionHandler implements PreSubmitCallbackHandler<AsylumC
 
         final boolean isLegacyDecision = isLegacyDecision(asylumCase, party);
 
-        if (currentFtpaDecisionResolver.isDecisionChanged(asylumCase)) {
+        final boolean decisionChanged = currentFtpaDecisionResolver.isDecisionChanged(asylumCase);
+
+        if (decisionChanged) {
             applyNewOutcome(asylumCase, ftpaApplicantType, party);
         }
 
@@ -96,7 +98,7 @@ public class EditFtpaDecisionHandler implements PreSubmitCallbackHandler<AsylumC
             addCorrectedDecisionDocument(asylumCase, party, isLegacyDecision);
         }
 
-        refreshFtpaList(asylumCase, ftpaApplicantType, party, isLegacyDecision);
+        refreshFtpaList(asylumCase, ftpaApplicantType, party, isLegacyDecision, decisionChanged);
 
         currentFtpaDecisionResolver.clearUpdateFtpaDecisionFields(asylumCase);
 
@@ -184,7 +186,7 @@ public class EditFtpaDecisionHandler implements PreSubmitCallbackHandler<AsylumC
     }
 
     private void refreshFtpaList(AsylumCase asylumCase, String ftpaApplicantType, String party,
-                                 boolean isLegacyDecision) {
+                                 boolean isLegacyDecision, boolean decisionChanged) {
         final Optional<List<IdValue<FtpaApplications>>> maybeFtpaApplications = asylumCase.read(FTPA_LIST);
         List<IdValue<FtpaApplications>> ftpaApplications = maybeFtpaApplications.orElse(emptyList());
 
@@ -193,8 +195,22 @@ public class EditFtpaDecisionHandler implements PreSubmitCallbackHandler<AsylumC
             .filter(ftpaApplication -> ftpaApplicantType.equals(ftpaApplication.getFtpaApplicant()))
             .findFirst()
             .ifPresent(ftpaApplication -> {
+                if (decisionChanged) {
+                    clearOutcomeSpecificFields(ftpaApplication);
+                }
                 ftpaDisplayService.mapFtpaDecision(isLegacyDecision, asylumCase, party, ftpaApplication);
                 asylumCase.write(FTPA_LIST, ftpaApplications);
             });
+    }
+
+    private void clearOutcomeSpecificFields(FtpaApplications ftpaApplication) {
+        // mapFtpaDecision only sets fields, so values from the previous outcome (e.g. rule 35) must be
+        // removed first; it re-populates whatever still applies to the new outcome
+        ftpaApplication.setFtpaDecisionOutcomeTypeR35(null);
+        ftpaApplication.setFtpaR35Document(null);
+        ftpaApplication.setFtpaDecisionRemadeRule32Text(null);
+        ftpaApplication.setFtpaDecisionObjections(null);
+        ftpaApplication.setFtpaDecisionLstIns(null);
+        ftpaApplication.setFtpaNoticeDocument(null);
     }
 }
