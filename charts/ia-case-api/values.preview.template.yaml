@@ -1500,7 +1500,8 @@ ia-hearings-api:
       HMC_DEPLOYMENT_ID: "ia-${CHANGE_ID}"
       ROLE_ASSIGNMENT_API_URL: https://am-role-assignment-ia-case-api-pr-${CHANGE_ID}.preview.platform.hmcts.net
       HMC_API_URL: "http://hmc-cft-hearing-service-aat.service.core-compute-aat.internal"
-      ROLE_ASSIGNMENT_URL: https://am-role-assignment-${SERVICE_FQDN}
+      # ROLE_ASSIGNMENT_URL: https://am-role-assignment-${SERVICE_FQDN}
+      ROLE_ASSIGNMENT_URL: "http://am-role-assignment-service-aat.service.core-compute-aat.internal"
       DEPLOYMENT_FILTER_ENABLED: true
     keyVaults:
       ia:
