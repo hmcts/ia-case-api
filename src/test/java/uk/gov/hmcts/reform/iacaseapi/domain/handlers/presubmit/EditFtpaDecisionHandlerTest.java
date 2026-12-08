@@ -124,7 +124,7 @@ class EditFtpaDecisionHandlerTest {
     }
 
     @Test
-    void should_add_new_document_to_appellant_section_when_respondent_ftpa() {
+    void should_add_new_document_to_respondent_section_when_respondent_ftpa() {
         List<IdValue<DocumentWithMetadata>> appendedDocs = List.of(new IdValue<>("1", documentWithMetadata));
 
         when(resolver.getApplicantType(asylumCase)).thenReturn(Optional.of("respondent"));
@@ -140,9 +140,9 @@ class EditFtpaDecisionHandlerTest {
 
         handler.handle(PreSubmitCallbackStage.ABOUT_TO_SUBMIT, callback);
 
-        verify(asylumCase).read(ALL_FTPA_APPELLANT_DECISION_DOCS);
-        verify(asylumCase).write(ALL_FTPA_APPELLANT_DECISION_DOCS, appendedDocs);
-        verify(asylumCase, never()).write(eq(ALL_FTPA_RESPONDENT_DECISION_DOCS), any());
+        verify(asylumCase).read(ALL_FTPA_RESPONDENT_DECISION_DOCS);
+        verify(asylumCase).write(ALL_FTPA_RESPONDENT_DECISION_DOCS, appendedDocs);
+        verify(asylumCase, never()).write(eq(ALL_FTPA_APPELLANT_DECISION_DOCS), any());
         verify(asylumCase).write(FTPA_APPLICATION_RESPONDENT_DOCUMENT, document);
     }
 

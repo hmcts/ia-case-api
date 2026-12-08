@@ -3,7 +3,6 @@ package uk.gov.hmcts.reform.iacaseapi.domain.handlers.presubmit;
 import static java.util.Collections.emptyList;
 import static java.util.Collections.singletonList;
 import static java.util.Objects.requireNonNull;
-import static uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefinition.ALL_FTPA_APPELLANT_DECISION_DOCS;
 import static uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefinition.FTPA_DECISION_AND_REASONS_DOC_UPLOAD;
 import static uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefinition.FTPA_FIRST_DECISION;
 import static uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefinition.FTPA_LIST;
@@ -20,6 +19,7 @@ import java.util.Optional;
 import java.util.Set;
 import org.springframework.stereotype.Component;
 import uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCase;
+import uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefinition;
 import uk.gov.hmcts.reform.iacaseapi.domain.entities.DocumentTag;
 import uk.gov.hmcts.reform.iacaseapi.domain.entities.DocumentWithDescription;
 import uk.gov.hmcts.reform.iacaseapi.domain.entities.DocumentWithMetadata;
@@ -159,8 +159,11 @@ public class EditFtpaDecisionHandler implements PreSubmitCallbackHandler<AsylumC
         String summaryOfChanges = asylumCase.read(SUMMARISE_FTPA_DECISION_AND_REASONS_DOCUMENT, String.class)
             .orElseThrow(() -> new IllegalStateException("summariseFtpaDecisionAndReasonsDocument is not present"));
 
+        final AsylumCaseFieldDefinition allFtpaDecisionDocsField =
+            valueOf("ALL_FTPA_%s_DECISION_DOCS".formatted(party));
+
         final Optional<List<IdValue<DocumentWithMetadata>>> maybeFtpaDecisionDocuments =
-            asylumCase.read(ALL_FTPA_APPELLANT_DECISION_DOCS);
+            asylumCase.read(allFtpaDecisionDocsField);
         final List<IdValue<DocumentWithMetadata>> existingFtpaDecisionDocuments =
             maybeFtpaDecisionDocuments.orElse(emptyList());
 
@@ -171,7 +174,7 @@ public class EditFtpaDecisionHandler implements PreSubmitCallbackHandler<AsylumC
         );
 
         asylumCase.write(
-            ALL_FTPA_APPELLANT_DECISION_DOCS,
+            allFtpaDecisionDocsField,
             documentsAppender.append(existingFtpaDecisionDocuments, singletonList(correctedDecisionDocument))
         );
 
