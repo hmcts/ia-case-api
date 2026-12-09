@@ -204,13 +204,12 @@ public class EditFtpaDecisionHandler implements PreSubmitCallbackHandler<AsylumC
     }
 
     private void clearOutcomeSpecificFields(FtpaApplications ftpaApplication) {
-        // mapFtpaDecision only sets fields, so values from the previous outcome (e.g. rule 35) must be
-        // removed first; it re-populates whatever still applies to the new outcome
         ftpaApplication.setFtpaDecisionOutcomeTypeR35(null);
         ftpaApplication.setFtpaR35Document(null);
         ftpaApplication.setFtpaDecisionRemadeRule32Text(null);
         ftpaApplication.setFtpaDecisionObjections(null);
         ftpaApplication.setFtpaDecisionLstIns(null);
         ftpaApplication.setFtpaNoticeDocument(null);
+        ftpaApplication.setFtpaDecisionRemadeRule32Text(null);
     }
 }
