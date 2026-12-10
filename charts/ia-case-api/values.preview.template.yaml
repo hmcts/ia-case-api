@@ -248,7 +248,7 @@ ia-case-notifications-api:
   enabled: true #set to true if testing against a local branch
   java:
     imagePullPolicy: Always
-    image: hmctsprod.azurecr.io/ia/case-notifications-api:latest
+    image: hmctsprod.azurecr.io/ia/case-notifications-api:pr-1847
     releaseNameOverride: ${SERVICE_NAME}-case-notifications-api
     ingressHost: ${SERVICE_NAME}-notifications-api.preview.platform.hmcts.net
     devcpuRequests: 500m
@@ -961,7 +961,7 @@ ccd:
         APPLICATION_LOGGING_LEVEL: TRACE
         ROLE_ASSIGNMENT_DB_HOST: ia-preview.postgres.database.azure.com
         ROLE_ASSIGNMENT_DB_NAME: "pr-${CHANGE_ID}-role_assignment"
-        ROLE_ASSIGNMENT_DB_OPTIONS: "?stringtype=unspecified&reWriteBatchedInserts=true&sslmode=require"
+        ROLE_ASSIGNMENT_DB_OPTIONS: "?stringtype=unspecified&sslmode=prefer&gssEncMode=disable"
       keyVaults:
         am:
           resourceGroup: am
