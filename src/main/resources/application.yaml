@@ -294,6 +294,7 @@ security:
       - "queryManagementRaiseQuery"
     caseworker-ia-admofficer:
       - "queryManagementRespondQuery"
+      - "recordAttendeesAndDuration"
     tribunal-caseworker:
       - "appellantInPersonManual"
       - "moveToPaymentPending"
