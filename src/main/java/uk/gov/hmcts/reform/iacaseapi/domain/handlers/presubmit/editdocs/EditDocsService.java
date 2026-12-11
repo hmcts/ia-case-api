@@ -47,7 +47,6 @@ public class EditDocsService {
     public void cleanUpAppealTabDocs(AsylumCase asylumCase, AsylumCase asylumCaseBefore) {
         List<String> deletedLRDocIds = getDeletedAppealDocIds(asylumCase, asylumCaseBefore);
         log.info("deleted lr doc ids: [{}]", deletedLRDocIds);
-//        cleanUpAppealDocumentList(asylumCase, UPLOAD_THE_NOTICE_OF_DECISION_DOCS, deletedLRDocIds);
         cleanUpAppealDocumentList(asylumCase, REASONS_FOR_APPEAL_DOCUMENTS, deletedLRDocIds);
     }
 
