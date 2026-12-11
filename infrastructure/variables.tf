@@ -65,3 +65,9 @@ variable "database_backup_retention_days" {
 variable "aks_subscription_id" {}
 
 variable "jenkins_AAD_objectId" {}
+
+variable "service_criticality" {
+  description = "Production service criticality rating from 1 to 5."
+  type        = number
+  default     = 1
+}
