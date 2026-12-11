@@ -1104,6 +1104,7 @@ security:
       - "startAppeal"
       - "editAppeal"
       - "submitAppeal"
+      - "generateServiceRequest"
       - "paymentAppeal"
       - "buildCase"
       - "submitCase"
