@@ -1,5 +1,6 @@
 package uk.gov.hmcts.reform.iacaseapi.domain.handlers.postsubmit.editdocs;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCase;
 import uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefinition;
@@ -12,15 +13,19 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+@Slf4j
 @Component
 public class EditDocsAuditService {
     public List<String> getUpdatedAndDeletedDocIdsForGivenField(AsylumCase asylumCase, AsylumCase asylumCaseBefore,
                                                                 AsylumCaseFieldDefinition field) {
         List<IdValue<HasDocument>> doc = getDocField(asylumCase, field);
         List<IdValue<HasDocument>> docBefore = getDocField(asylumCaseBefore, field);
+        log.info("doc [{}]", doc);
+        log.info("docBefore [{}]", docBefore);
         docBefore.removeAll(doc);
         List<String> docIds = new ArrayList<>();
         docBefore.forEach(d -> docIds.add(getIdFromDocUrl(d.getValue().getDocument().getDocumentUrl())));
+        log.info("docIds [{}]", docIds);
         return docIds;
     }
 
