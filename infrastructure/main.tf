@@ -39,7 +39,7 @@ module "ia-case-api-db-v15" {
   providers = {
     azurerm.postgres_network = azurerm.cft_vnet
   }
-  source        = "git@github.com:hmcts/terraform-module-postgresql-flexible?ref=DTSPO-30107-additional-postgres-admins"
+  source        = "git@github.com:hmcts/terraform-module-postgresql-flexible?ref=master"
   env           = var.env
   product       = var.product
   component     = var.component
@@ -61,6 +61,7 @@ module "ia-case-api-db-v15" {
   pgsql_version                  = "15"
   admin_user_object_id           = var.jenkins_AAD_objectId
   force_user_permissions_trigger = "1"
+  service_criticality            = var.env == "prod" ? var.service_criticality : 1
 }
 
 resource "azurerm_key_vault_secret" "POSTGRES-PASS-15" {
