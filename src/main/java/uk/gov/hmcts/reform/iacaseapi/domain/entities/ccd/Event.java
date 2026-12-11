@@ -1,5 +1,6 @@
 package uk.gov.hmcts.reform.iacaseapi.domain.entities.ccd;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonEnumDefaultValue;
 import com.fasterxml.jackson.annotation.JsonValue;
 
@@ -184,6 +185,7 @@ public enum Event {
     SEND_LATE_TIMELINE_NOTICE("sendLateTimelineNotice"),
     FORCE_CASE_TO_PREPARE_FOR_HEARING("forceCaseToPrepareForHearing"),
     GENERATE_PIN_IN_POST("generatePinInPost"),
+    CONFIRM_HO_REVIEW_MAINTAINED("confirmHOReviewMaintained"),
 
     @JsonEnumDefaultValue
     UNKNOWN("unknown");
@@ -191,6 +193,7 @@ public enum Event {
     @JsonValue
     private final String id;
 
+    @JsonCreator
     Event(String id) {
         this.id = id;
     }
