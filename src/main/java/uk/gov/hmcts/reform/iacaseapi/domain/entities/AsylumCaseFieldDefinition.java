@@ -3033,9 +3033,6 @@ public enum AsylumCaseFieldDefinition {
     QM_LEGAL_REPRESENTATIVE_QUERIES(
         "qmLegalRepresentativeQueries", new TypeReference<CaseQueriesCollection>(){}),
 
-    QM_CITIZEN_QUERIES(
-        "qmCitizenQueries", new TypeReference<CaseQueriesCollection>(){}),
-
     QM_LATEST_QUERY(
         "qmLatestQuery", new TypeReference<List<IdValue<LatestQuery>>>(){}),
 

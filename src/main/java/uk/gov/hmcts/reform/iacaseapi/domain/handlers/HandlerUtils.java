@@ -1190,10 +1190,6 @@ public class HandlerUtils {
     }
 
     public static AsylumCaseFieldDefinition determineQueryCollection(AsylumCase asylumCase) {
-        if (isRepJourney(asylumCase)) {
-            return AsylumCaseFieldDefinition.QM_LEGAL_REPRESENTATIVE_QUERIES;
-        } else {
-            return AsylumCaseFieldDefinition.QM_CITIZEN_QUERIES;
-        }
+        return AsylumCaseFieldDefinition.QM_LEGAL_REPRESENTATIVE_QUERIES;
     }
 }
