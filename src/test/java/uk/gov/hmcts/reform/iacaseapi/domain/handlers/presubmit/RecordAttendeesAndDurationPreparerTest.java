@@ -29,7 +29,6 @@ import static uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefin
 import static uk.gov.hmcts.reform.iacaseapi.domain.entities.ccd.Event.RECORD_ATTENDEES_AND_DURATION;
 import static uk.gov.hmcts.reform.iacaseapi.domain.entities.ccd.callback.PreSubmitCallbackStage.ABOUT_TO_START;
 import static uk.gov.hmcts.reform.iacaseapi.domain.entities.ccd.callback.PreSubmitCallbackStage.ABOUT_TO_SUBMIT;
-import static uk.gov.hmcts.reform.iacaseapi.domain.handlers.presubmit.RecordAttendeesAndDurationPreparer.NO_HEARINGS_ERROR_MESSAGE;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -60,6 +59,9 @@ import uk.gov.hmcts.reform.iacaseapi.domain.service.LocationBasedFeatureToggler;
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
 class RecordAttendeesAndDurationPreparerTest {
+
+    private static final String NO_HEARINGS_ERROR_MESSAGE =
+        "There are no hearings awaiting hearing details for this case.";
 
     @Mock
     private Callback<AsylumCase> callback;

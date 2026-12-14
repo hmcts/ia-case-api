@@ -25,7 +25,7 @@ import static uk.gov.hmcts.reform.iacaseapi.domain.entities.ccd.callback.PreSubm
 public class RecordAttendeesAndDurationPreparer implements PreSubmitCallbackHandler<AsylumCase> {
 
     public static final String NO_HEARINGS_ERROR_MESSAGE =
-        "You've made an invalid request. You must request a substantive hearing before you can adjourn a hearing.";
+        "There are no hearings awaiting hearing details for this case.";
     private final IaHearingsApiService iaHearingsApiService;
     private final LocationBasedFeatureToggler locationBasedFeatureToggler;
 
