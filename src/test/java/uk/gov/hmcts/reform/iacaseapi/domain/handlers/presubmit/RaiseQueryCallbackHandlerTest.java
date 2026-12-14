@@ -3,8 +3,6 @@ package uk.gov.hmcts.reform.iacaseapi.domain.handlers.presubmit;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
 import org.mockito.Mock;
@@ -12,13 +10,11 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCase;
-import uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefinition;
 import uk.gov.hmcts.reform.iacaseapi.domain.entities.ccd.CaseDetails;
 import uk.gov.hmcts.reform.iacaseapi.domain.entities.ccd.Event;
 import uk.gov.hmcts.reform.iacaseapi.domain.entities.ccd.callback.Callback;
 import uk.gov.hmcts.reform.iacaseapi.domain.entities.ccd.callback.PreSubmitCallbackStage;
 import uk.gov.hmcts.reform.iacaseapi.domain.entities.ccd.field.IdValue;
-import uk.gov.hmcts.reform.iacaseapi.domain.entities.ccd.field.JourneyType;
 import uk.gov.hmcts.reform.iacaseapi.domain.entities.ccd.field.YesOrNo;
 import uk.gov.hmcts.reform.iacaseapi.infrastructure.controllers.model.querymanagement.CaseMessage;
 import uk.gov.hmcts.reform.iacaseapi.infrastructure.controllers.model.querymanagement.CaseQueriesCollection;
@@ -30,8 +26,8 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
-import static uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefinition.JOURNEY_TYPE;
 import static uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefinition.QM_LATEST_QUERY;
+import static uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefinition.QM_LEGAL_REPRESENTATIVE_QUERIES;
 
 @MockitoSettings(strictness = Strictness.LENIENT)
 @ExtendWith(MockitoExtension.class)
@@ -69,13 +65,8 @@ class RaiseQueryCallbackHandlerTest {
         assertFalse(handler.canHandle(PreSubmitCallbackStage.ABOUT_TO_SUBMIT, callback));
     }
 
-    @ParameterizedTest
-    @CsvSource({
-        "true,QM_LEGAL_REPRESENTATIVE_QUERIES",
-        "false,QM_CITIZEN_QUERIES"
-    })
-    void should_write_latest_query_with_correct_isHearingRelated(boolean isRepJourney, AsylumCaseFieldDefinition field) {
-        when(asylumCase.read(JOURNEY_TYPE, JourneyType.class)).thenReturn(Optional.of(isRepJourney ? JourneyType.REP : JourneyType.AIP));
+    @Test
+    void should_write_latest_query_with_correct_isHearingRelated() {
         CaseMessage message = new CaseMessage();
         message.setId("msg1");
         message.setIsHearingRelated(YesOrNo.YES);
@@ -89,7 +80,7 @@ class RaiseQueryCallbackHandlerTest {
                         .caseMessages(caseMessages)
                         .build();
 
-        when(asylumCase.read(field, CaseQueriesCollection.class))
+        when(asylumCase.read(QM_LEGAL_REPRESENTATIVE_QUERIES, CaseQueriesCollection.class))
                 .thenReturn(Optional.of(collection));
 
         handler.handle(PreSubmitCallbackStage.ABOUT_TO_SUBMIT, callback);
@@ -102,18 +93,12 @@ class RaiseQueryCallbackHandlerTest {
         assertEquals(YesOrNo.YES, captured.getIsHearingRelated());
     }
 
-    @ParameterizedTest
-    @CsvSource({
-        "true,QM_LEGAL_REPRESENTATIVE_QUERIES",
-        "false,QM_CITIZEN_QUERIES"
-    })
-    void should_not_write_latest_query_when_collection_is_empty(boolean isRepJourney, AsylumCaseFieldDefinition field) {
-        when(asylumCase.read(JOURNEY_TYPE, JourneyType.class)).thenReturn(Optional.of(isRepJourney ? JourneyType.REP : JourneyType.AIP));
-
+    @Test
+    void should_not_write_latest_query_when_collection_is_empty() {
         CaseQueriesCollection emptyCollection =
                 CaseQueriesCollection.builder().caseMessages(List.of()).build();
 
-        when(asylumCase.read(field, CaseQueriesCollection.class))
+        when(asylumCase.read(QM_LEGAL_REPRESENTATIVE_QUERIES, CaseQueriesCollection.class))
                 .thenReturn(Optional.of(emptyCollection));
 
         handler.handle(PreSubmitCallbackStage.ABOUT_TO_SUBMIT, callback);

@@ -3,8 +3,6 @@ package uk.gov.hmcts.reform.iacaseapi.domain.handlers.presubmit;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
 import org.mockito.Mock;
@@ -12,12 +10,10 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCase;
-import uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefinition;
 import uk.gov.hmcts.reform.iacaseapi.domain.entities.ccd.CaseDetails;
 import uk.gov.hmcts.reform.iacaseapi.domain.entities.ccd.Event;
 import uk.gov.hmcts.reform.iacaseapi.domain.entities.ccd.callback.Callback;
 import uk.gov.hmcts.reform.iacaseapi.domain.entities.ccd.callback.PreSubmitCallbackStage;
-import uk.gov.hmcts.reform.iacaseapi.domain.entities.ccd.field.JourneyType;
 import uk.gov.hmcts.reform.iacaseapi.infrastructure.controllers.model.querymanagement.CaseQueriesCollection;
 
 import java.util.Optional;
@@ -25,7 +21,7 @@ import java.util.Optional;
 import static java.util.Collections.emptyList;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
-import static uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefinition.JOURNEY_TYPE;
+import static uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefinition.QM_LEGAL_REPRESENTATIVE_QUERIES;
 
 @MockitoSettings(strictness = Strictness.LENIENT)
 @ExtendWith(MockitoExtension.class)
@@ -66,40 +62,28 @@ class RaiseQueryCallbackPreparerTest {
         assertFalse(handler.canHandle(PreSubmitCallbackStage.ABOUT_TO_START, callback));
     }
 
-    @ParameterizedTest
-    @CsvSource({
-        "true,QM_LEGAL_REPRESENTATIVE_QUERIES",
-        "false,QM_CITIZEN_QUERIES"
-    })
-    void should_initialize_queries_with_empty_collection_if_absent(boolean isRepJourney, AsylumCaseFieldDefinition field) {
-        when(asylumCase.read(JOURNEY_TYPE, JourneyType.class)).thenReturn(Optional.of(isRepJourney ? JourneyType.REP : JourneyType.AIP));
-
-        when(asylumCase.read(field, CaseQueriesCollection.class))
+    @Test
+    void should_initialize_queries_with_empty_collection_if_absent() {
+        when(asylumCase.read(QM_LEGAL_REPRESENTATIVE_QUERIES, CaseQueriesCollection.class))
             .thenReturn(Optional.empty());
 
         handler.handle(PreSubmitCallbackStage.ABOUT_TO_START, callback);
 
-        verify(asylumCase).write(eq(field), collectionCaptor.capture());
+        verify(asylumCase).write(eq(QM_LEGAL_REPRESENTATIVE_QUERIES), collectionCaptor.capture());
         assertEquals(emptyList(), collectionCaptor.getValue().getCaseMessages());
     }
 
-    @ParameterizedTest
-    @CsvSource({
-        "true,QM_LEGAL_REPRESENTATIVE_QUERIES",
-        "false,QM_CITIZEN_QUERIES"
-    })
-    void should_preserve_existing_collection_when_already_present(boolean isRepJourney, AsylumCaseFieldDefinition field) {
-        when(asylumCase.read(JOURNEY_TYPE, JourneyType.class)).thenReturn(Optional.of(isRepJourney ? JourneyType.REP : JourneyType.AIP));
-
+    @Test
+    void should_preserve_existing_collection_when_already_present() {
         CaseQueriesCollection existing = CaseQueriesCollection.builder()
             .caseMessages(emptyList())
             .build();
 
-        when(asylumCase.read(field, CaseQueriesCollection.class))
+        when(asylumCase.read(QM_LEGAL_REPRESENTATIVE_QUERIES, CaseQueriesCollection.class))
             .thenReturn(Optional.of(existing));
 
         handler.handle(PreSubmitCallbackStage.ABOUT_TO_START, callback);
 
-        verify(asylumCase, never()).write(eq(field), any(CaseQueriesCollection.class));
+        verify(asylumCase, never()).write(eq(QM_LEGAL_REPRESENTATIVE_QUERIES), any(CaseQueriesCollection.class));
     }
 }
