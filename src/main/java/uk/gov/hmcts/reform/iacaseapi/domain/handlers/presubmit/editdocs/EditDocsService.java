@@ -55,6 +55,7 @@ public class EditDocsService {
         log.info("CLEAN UP LEGAL REP DOCS");
         List<String> deletedLRDocIds = getDeletedAppealDocIds(asylumCase, asylumCaseBefore);
         log.info("deleted lr doc ids: [{}]", deletedLRDocIds);
+        cleanUpAppealDocumentList(asylumCase, UPLOAD_THE_NOTICE_OF_DECISION_DOCS, deletedLRDocIds);
         cleanUpAppealDocumentList(asylumCase, LEGAL_REPRESENTATIVE_DOCUMENTS, deletedLRDocIds);
     }
 
