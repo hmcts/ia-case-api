@@ -16,7 +16,11 @@
           "appealType": "refusalOfHumanRights",
           "isRemissionsEnabled": "Yes",
           "remissionDecision": "rejected",
-          "sendDirectionActionAvailable": "No"
+          "feeAmountGbp": "14000",
+          "decisionHearingFeeOption": "decisionWithHearing",
+          "sendDirectionActionAvailable": "No",
+          "hasServiceRequestAlready": "Yes",
+          "serviceRequestReference": "2026-1234123451234"
         }
       }
     }
@@ -31,7 +35,9 @@
         "appealType": "refusalOfHumanRights",
         "homeOfficeDecisionDate": "{$TODAY-14}",
         "remissionDecision": "rejected",
-        "sendDirectionActionAvailable": "No"
+        "sendDirectionActionAvailable": "No",
+        "hasServiceRequestAlready": "Yes",
+        "serviceRequestReference": "$/(.+)/"
       }
     }
   }
