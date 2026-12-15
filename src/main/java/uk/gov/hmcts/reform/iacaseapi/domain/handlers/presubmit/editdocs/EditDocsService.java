@@ -52,7 +52,7 @@ public class EditDocsService {
     public void cleanUpLegalRepDocs(AsylumCase asylumCase, AsylumCase asylumCaseBefore) {
         List<String> deletedLRDocIds = getDeletedAppealDocIds(asylumCase, asylumCaseBefore);
         log.info("deleted lr doc ids: [{}]", deletedLRDocIds);
-        cleanUpDocumentList(asylumCase, LEGAL_REPRESENTATIVE_DOCUMENTS, deletedLRDocIds);
+        cleanUpAppealDocumentList(asylumCase, LEGAL_REPRESENTATIVE_DOCUMENTS, deletedLRDocIds);
     }
 
     private void cleanUpDocumentList(
