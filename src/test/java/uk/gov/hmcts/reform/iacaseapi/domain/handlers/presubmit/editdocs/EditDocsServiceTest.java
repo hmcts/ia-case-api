@@ -4,23 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
-import static uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefinition.ALL_FTPA_APPELLANT_DECISION_DOCS;
-import static uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefinition.ALL_FTPA_RESPONDENT_DECISION_DOCS;
-import static uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefinition.FINAL_DECISION_AND_REASONS_DOCUMENTS;
-import static uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefinition.FINAL_DECISION_AND_REASONS_PDF;
-import static uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefinition.FTPA_APPELLANT_DECISION_DOCUMENT;
-import static uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefinition.FTPA_APPELLANT_DOCUMENTS;
-import static uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefinition.FTPA_APPELLANT_EVIDENCE_DOCUMENTS;
-import static uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefinition.FTPA_APPELLANT_GROUNDS_DOCUMENTS;
-import static uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefinition.FTPA_LIST;
-import static uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefinition.FTPA_RESPONDENT_DECISION_DOCUMENT;
-import static uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefinition.FTPA_RESPONDENT_DOCUMENTS;
-import static uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefinition.FTPA_RESPONDENT_EVIDENCE_DOCUMENTS;
-import static uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefinition.FTPA_RESPONDENT_GROUNDS_DOCUMENTS;
-import static uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefinition.LEGAL_REPRESENTATIVE_DOCUMENTS;
-import static uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefinition.REASONS_FOR_APPEAL_DATE_UPLOADED;
-import static uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefinition.REASONS_FOR_APPEAL_DECISION;
-import static uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefinition.REASONS_FOR_APPEAL_DOCUMENTS;
+import static uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefinition.*;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -93,6 +77,78 @@ class EditDocsServiceTest {
             .willReturn(new ArrayList<>());
     }
 
+    @Test
+    void shouldLeaveListsUntouchedWhenNoDocsAreDeleted() {
+        given(editDocsAuditService.getUpdatedAndDeletedDocIdsForGivenField(
+            any(), any(), eq(LEGAL_REPRESENTATIVE_DOCUMENTS)))
+            .willReturn(Collections.emptyList());
+
+        IdValue<DocumentWithMetadata> documentWithMetadataIdValue = buildIdValueWithMetadataFromParams(
+            "1",
+            DOC_ID,
+            DOCUMENT_DESCRIPTION,
+            DocumentTag.NONE
+        );
+
+        IdValue<DocumentWithDescription> documentWithDescriptionIdValue = buildIdValueWithDescriptionFromParams(
+            "1",
+            DOC_ID,
+            DOCUMENT_DESCRIPTION
+        );
+
+        AsylumCase before = new AsylumCase();
+        before.write(LEGAL_REPRESENTATIVE_DOCUMENTS, new ArrayList<>(List.of(
+            documentWithMetadataIdValue)));
+        before.write(UPLOAD_THE_NOTICE_OF_DECISION_DOCS, new ArrayList<>(List.of(
+            documentWithDescriptionIdValue)));
+
+        asylumCase.write(LEGAL_REPRESENTATIVE_DOCUMENTS, new ArrayList<>(List.of(
+            documentWithMetadataIdValue)));
+        asylumCase.write(UPLOAD_THE_NOTICE_OF_DECISION_DOCS, new ArrayList<>(List.of(
+            documentWithDescriptionIdValue)));
+
+        editDocsService.cleanUpLegalRepDocs(asylumCase, before);
+
+        assertDocumentWithMetadataListEquality(
+            new ArrayList<>(List.of(documentWithMetadataIdValue)), asylumCase.read(LEGAL_REPRESENTATIVE_DOCUMENTS));
+        assertDocumentWithDescriptionListEquality(
+            new ArrayList<>(List.of(documentWithDescriptionIdValue)), asylumCase.read(UPLOAD_THE_NOTICE_OF_DECISION_DOCS));
+    }
+
+    @Test
+    void shouldRemoveDeletedDocsAndKeepRemainingDocsInBothLists() {
+        given(editDocsAuditService.getUpdatedAndDeletedDocIdsForGivenField(
+            any(), any(), eq(LEGAL_REPRESENTATIVE_DOCUMENTS)))
+            .willReturn(List.of(DOC_ID));
+
+        IdValue<DocumentWithMetadata> deletedLegalRepDoc =
+            buildIdValueWithMetadataFromParams("1", DOC_ID, DOCUMENT_DESCRIPTION, DocumentTag.NONE);
+        IdValue<DocumentWithMetadata> remainingLegalRepDoc =
+            buildIdValueWithMetadataFromParams("2", ANOTHER_DOC_ID, ANOTHER_DOCUMENT_DESCRIPTION, DocumentTag.NONE);
+        IdValue<DocumentWithDescription> deletedNoticeDoc =
+            buildIdValueWithDescriptionFromParams("1", DOC_ID, DOCUMENT_DESCRIPTION);
+        IdValue<DocumentWithDescription> remainingNoticeDoc =
+            buildIdValueWithDescriptionFromParams("2", ANOTHER_DOC_ID, ANOTHER_DOCUMENT_DESCRIPTION);
+
+        AsylumCase before = new AsylumCase();
+        before.write(LEGAL_REPRESENTATIVE_DOCUMENTS,
+                     new ArrayList<>(List.of(deletedLegalRepDoc, remainingLegalRepDoc)));
+        before.write(UPLOAD_THE_NOTICE_OF_DECISION_DOCS,
+                     new ArrayList<>(List.of(deletedNoticeDoc, remainingNoticeDoc)));
+
+        asylumCase.write(LEGAL_REPRESENTATIVE_DOCUMENTS,
+                         new ArrayList<>(List.of(remainingLegalRepDoc)));
+        asylumCase.write(UPLOAD_THE_NOTICE_OF_DECISION_DOCS,
+                         new ArrayList<>(List.of(remainingNoticeDoc)));
+
+        editDocsService.cleanUpLegalRepDocs(asylumCase, before);
+
+        assertDocumentWithMetadataListEquality(
+            new ArrayList<>(List.of(remainingLegalRepDoc)), asylumCase.read(LEGAL_REPRESENTATIVE_DOCUMENTS));
+        assertDocumentWithDescriptionListEquality(
+            new ArrayList<>(List.of(remainingNoticeDoc)), asylumCase.read(UPLOAD_THE_NOTICE_OF_DECISION_DOCS));
+    }
+
     @ParameterizedTest
     @MethodSource({
         "documentIsDeletedScenario",
@@ -116,7 +172,8 @@ class EditDocsServiceTest {
     }
 
     private static Object[] documentIsDeletedScenario() {
-        AsylumCase asylumCase = buildCaseWithPopulatedFieldForGivenDoc(buildDocumentGivenDocId());
+        AsylumCase asylumCase = buildCaseWithPopulatedFieldForGivenDoc(
+            AsylumCaseFieldDefinition.FINAL_DECISION_AND_REASONS_PDF, buildDocumentGivenDocId());
 
         return new Object[]{
             new Object[]{
@@ -128,7 +185,8 @@ class EditDocsServiceTest {
     }
 
     private static Object[] anotherDocumentIsDeletedScenario() {
-        AsylumCase asylumCase = buildCaseWithPopulatedFieldForGivenDoc(buildDocumentGivenDocId());
+        AsylumCase asylumCase = buildCaseWithPopulatedFieldForGivenDoc(
+            AsylumCaseFieldDefinition.FINAL_DECISION_AND_REASONS_PDF, buildDocumentGivenDocId());
         asylumCase.write(FINAL_DECISION_AND_REASONS_DOCUMENTS, Collections.singletonList(buildIdValue()));
         Document expectedFinalDecisionAndReasonPdf = buildDocumentGivenDocId();
 
@@ -142,7 +200,8 @@ class EditDocsServiceTest {
     }
 
     private static Object[] theOverviewTabFieldIsNullScenario() {
-        AsylumCase asylumCase = buildCaseWithPopulatedFieldForGivenDoc(null);
+        AsylumCase asylumCase = buildCaseWithPopulatedFieldForGivenDoc(
+            AsylumCaseFieldDefinition.FINAL_DECISION_AND_REASONS_PDF, null);
 
         return new Object[]{
             new Object[]{
@@ -154,7 +213,8 @@ class EditDocsServiceTest {
     }
 
     private static Object[] documentIsUpdatedScenario() {
-        AsylumCase asylumCase = buildCaseWithPopulatedFieldForGivenDoc(buildDocumentGivenDocId());
+        AsylumCase asylumCase = buildCaseWithPopulatedFieldForGivenDoc(
+            AsylumCaseFieldDefinition.FINAL_DECISION_AND_REASONS_PDF, buildDocumentGivenDocId());
         asylumCase.write(FINAL_DECISION_AND_REASONS_DOCUMENTS, Collections.singletonList(buildIdValue()));
         Document expectedFinalDecisionAndReasonPdf = buildDocumentGivenDocId();
 
@@ -167,9 +227,9 @@ class EditDocsServiceTest {
         };
     }
 
-    private static AsylumCase buildCaseWithPopulatedFieldForGivenDoc(Document document) {
+    private static AsylumCase buildCaseWithPopulatedFieldForGivenDoc(AsylumCaseFieldDefinition documentType, Document document) {
         AsylumCase asylumCase = new AsylumCase();
-        asylumCase.write(AsylumCaseFieldDefinition.FINAL_DECISION_AND_REASONS_PDF, document);
+        asylumCase.write(documentType, document);
         return asylumCase;
     }
 
