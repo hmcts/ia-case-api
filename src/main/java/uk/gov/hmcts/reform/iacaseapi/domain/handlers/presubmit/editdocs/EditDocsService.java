@@ -26,7 +26,6 @@ public class EditDocsService {
     }
 
     public void cleanUpOverviewTabDocs(AsylumCase asylumCase, AsylumCase asylumCaseBefore) {
-        log.info("CLEAN UP OVERVIEW");
         List<String> deletedFinalDecisionAndReasonsDocIds = getDeletedDocIds(asylumCase, asylumCaseBefore);
         List<String> deletedFtpaDocIds = getDeletedFtpaDocIds(asylumCase, asylumCaseBefore);
         updateFtpaNonDecisionDocDescriptions(asylumCase, asylumCaseBefore, deletedFtpaDocIds);
@@ -101,8 +100,6 @@ public class EditDocsService {
                     .toList();
 
             asylumCase.write(documentType, filteredDocuments);
-
-            log.info("document type: [{}] filtered documents: [{}]", documentType, filteredDocuments);
 
             if (documentType.equals(REASONS_FOR_APPEAL_DOCUMENTS) && filteredDocuments.isEmpty()) {
                 asylumCase.clear(REASONS_FOR_APPEAL_DECISION);

@@ -1,6 +1,5 @@
 package uk.gov.hmcts.reform.iacaseapi.domain.handlers.presubmit;
 
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import uk.gov.hmcts.reform.iacaseapi.domain.DateProvider;
@@ -37,7 +36,6 @@ import static uk.gov.hmcts.reform.iacaseapi.domain.entities.ccd.field.YesOrNo.YE
 import static uk.gov.hmcts.reform.iacaseapi.domain.handlers.HandlerUtils.isEjpCase;
 import static uk.gov.hmcts.reform.iacaseapi.domain.handlers.HandlerUtils.isInternalCase;
 
-@Slf4j
 @Component
 public class EditAppealAfterSubmitHandler implements PreSubmitCallbackHandler<AsylumCase> {
 
@@ -140,7 +138,6 @@ public class EditAppealAfterSubmitHandler implements PreSubmitCallbackHandler<As
             Optional<List<IdValue<DocumentWithDescription>>> maybeNoticeOfDecision =
                     asylumCase.read(UPLOAD_THE_NOTICE_OF_DECISION_DOCS);
 
-            log.info("EDIT APPEAL AFTER SUBMIT HANDLER");
             List<DocumentWithMetadata> noticeOfDecision =
                     maybeNoticeOfDecision
                             .orElse(emptyList())
