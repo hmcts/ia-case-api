@@ -54,7 +54,7 @@ public class DirectionDueDateValidator implements PreSubmitCallbackHandler<Asylu
                     || callback.getPageId().equals("requestCaseEdit")
                     || callback.getPageId().equals("requestRespondentReview")
                     || callback.getPageId().equals("requestCaseBuilding")
-                    || callback.getPageId().equals("changeDirectionDueDate"));
+                    || callback.getPageId().equals("changeDirectionDueDate2"));
     }
 
     public PreSubmitCallbackResponse<AsylumCase> handle(
