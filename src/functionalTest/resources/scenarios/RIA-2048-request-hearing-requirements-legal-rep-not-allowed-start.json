@@ -16,6 +16,7 @@
   },
   "expectation": {
     "status": 403,
+    "errors": [],
     "caseData": {
       "template": "minimal-appeal-submitted.json",
       "replacements": {
