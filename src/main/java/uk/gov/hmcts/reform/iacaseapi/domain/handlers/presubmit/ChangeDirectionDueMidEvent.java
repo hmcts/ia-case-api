@@ -55,8 +55,7 @@ public class ChangeDirectionDueMidEvent implements PreSubmitCallbackHandler<Asyl
             .orElseThrow(() -> new IllegalStateException("directionList is missing"));
 
         log.info("GENERAL BEFORE: direction due date mid event: {}", asylumCase.read(
-            AsylumCaseFieldDefinition.DIRECTION_EDIT_DATE_DUE, String.class).orElseThrow(
-            () -> new IllegalStateException("nothing")));
+            AsylumCaseFieldDefinition.DIRECTION_EDIT_DATE_DUE, String.class));
 
         maybeDirections
             .orElse(emptyList())
@@ -71,8 +70,7 @@ public class ChangeDirectionDueMidEvent implements PreSubmitCallbackHandler<Asyl
             });
 
         log.info("GENERAL AFTER: direction due date mid event: {}", asylumCase.read(
-            AsylumCaseFieldDefinition.DIRECTION_EDIT_DATE_DUE, String.class).orElseThrow(
-                () -> new IllegalStateException("nothing")));
+            AsylumCaseFieldDefinition.DIRECTION_EDIT_DATE_DUE, String.class));
 
         List<Value> directionListElements = maybeDirections
             .orElse(Collections.emptyList())
