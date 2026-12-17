@@ -15,6 +15,11 @@
     }
   },
   "expectation": {
-    "status": 403
+    "status": 403,
+    "caseData": {
+      "template": "minimal-appeal-submitted.json",
+      "replacements": {
+      }
+    }
   }
 }
