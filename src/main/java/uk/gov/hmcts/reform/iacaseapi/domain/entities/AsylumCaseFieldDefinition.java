@@ -1,6 +1,6 @@
 package uk.gov.hmcts.reform.iacaseapi.domain.entities;
 
-import com.fasterxml.jackson.core.type.TypeReference;
+import tools.jackson.core.type.TypeReference;
 import uk.gov.hmcts.reform.iacaseapi.domain.entities.ccd.*;
 import uk.gov.hmcts.reform.iacaseapi.domain.entities.ccd.field.*;
 import uk.gov.hmcts.reform.iacaseapi.domain.entities.em.Bundle;
@@ -56,9 +56,26 @@ public enum AsylumCaseFieldDefinition {
     HOME_OFFICE_APPELLANTS(
         "homeOfficeAppellants", new TypeReference<List<IdValue<HomeOfficeAppellant>>>(){}),
 
+    HOME_OFFICE_APPELLANTS_PP_NUMBER(
+        "homeOfficeAppellantsPpNumber", new TypeReference<String>(){}),
+
     HOME_OFFICE_APPELLANTS_SERIALISED_INTERNAL_USE_ONLY(
         "homeOfficeAppellantsSerialisedInternalUseOnly", new TypeReference<String>(){}),
 
+    HO_RIGHT_OF_APPEAL(
+        "hoRightOfAppeal", new TypeReference<YesOrNo>(){}),
+
+    HO_ASYLUM_SUPPORT(
+        "hoAsylumSupport", new TypeReference<YesOrNo>(){}),
+
+    HO_FEE_WAIVER(
+        "hoFeeWaiver", new TypeReference<YesOrNo>(){}),
+
+    HOME_OFFICE_APPELLANT_LANGUAGE(
+        "homeOfficeAppellantLanguage", new TypeReference<String>(){}),
+
+    HO_INTERPRETER_REQUIRED(
+        "hoInterpreterRequired", new TypeReference<YesOrNo>(){}),
     HAS_BEEN_VALIDATED_BY_NEW_HOME_OFFICE_API(
         "hasBeenValidatedByNewHomeOfficeApi", new TypeReference<YesOrNo>(){}),
 
@@ -2306,7 +2323,7 @@ public enum AsylumCaseFieldDefinition {
         "nextHearingVenue", new TypeReference<DynamicList>(){}),
 
     NEXT_HEARING_DURATION(
-        "nextHearingDuration", new TypeReference<String>(){}),
+        "nextHearingDuration", new TypeReference<HoursMinutes>(){}),
 
     HEARING_ADJOURNMENT_DECISION_PARTY(
         "hearingAdjournmentDecisionParty", new TypeReference<String>(){}),

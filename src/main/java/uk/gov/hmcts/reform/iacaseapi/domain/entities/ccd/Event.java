@@ -1,5 +1,6 @@
 package uk.gov.hmcts.reform.iacaseapi.domain.entities.ccd;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonEnumDefaultValue;
 import com.fasterxml.jackson.annotation.JsonValue;
 
@@ -41,6 +42,7 @@ public enum Event {
     ADD_CASE_NOTE("addCaseNote"),
     ADD_STATUTORY_TIMEFRAME_24_WEEKS("addStatutoryTimeframe24Weeks"),
     REMOVE_STATUTORY_TIMEFRAME_24_WEEKS("removeStatutoryTimeframe24Weeks"),
+    STF_24W_DETERMINATION("stf24wDetermination"),
     EDIT_CASE_LISTING("editCaseListing"),
     RECORD_APPLICATION("recordApplication"),
     RECORD_ATTENDEES_AND_DURATION("recordAttendeesAndDuration"),
@@ -93,6 +95,7 @@ public enum Event {
     DECISION_WITHOUT_HEARING("decisionWithoutHearing"),
     LIST_CMA("listCma"),
     EDIT_APPEAL_AFTER_SUBMIT("editAppealAfterSubmit"),
+    EDIT_APPELLANT_PERSONAL_DATA("editAppellantPersonalData"),
     LINK_APPEAL("linkAppeal"),
     UNLINK_APPEAL("unlinkAppeal"),
     PAYMENT_APPEAL("paymentAppeal"),
@@ -166,6 +169,7 @@ public enum Event {
     RECORD_ADJOURNMENT_DETAILS("recordAdjournmentDetails"),
     LIST_ASSIST_INTEGRATION("listAssistIntegration"),
     CMR_LISTING("cmrListing"),
+    CMR_HEARING_CANCELLED("cmrHearingCancelled"),
     DECISION_WITHOUT_HEARING_LISTED("decisionWithoutHearingListed"),
     SAVE_NOTIFICATIONS_TO_DATA("saveNotificationsToData"),
     UPDATE_NEXT_HEARING_INFO("UpdateNextHearingInfo"),
@@ -181,6 +185,7 @@ public enum Event {
     SEND_LATE_TIMELINE_NOTICE("sendLateTimelineNotice"),
     FORCE_CASE_TO_PREPARE_FOR_HEARING("forceCaseToPrepareForHearing"),
     GENERATE_PIN_IN_POST("generatePinInPost"),
+    CONFIRM_HO_REVIEW_MAINTAINED("confirmHOReviewMaintained"),
 
     @JsonEnumDefaultValue
     UNKNOWN("unknown");
@@ -188,6 +193,7 @@ public enum Event {
     @JsonValue
     private final String id;
 
+    @JsonCreator
     Event(String id) {
         this.id = id;
     }

@@ -120,6 +120,7 @@ class EventTest {
             Arguments.of("decisionWithoutHearing", Event.DECISION_WITHOUT_HEARING.toString()),
             Arguments.of("listCma", Event.LIST_CMA.toString()),
             Arguments.of("editAppealAfterSubmit", Event.EDIT_APPEAL_AFTER_SUBMIT.toString()),
+            Arguments.of("editAppellantPersonalData", Event.EDIT_APPELLANT_PERSONAL_DATA.toString()),
             Arguments.of("linkAppeal", Event.LINK_APPEAL.toString()),
             Arguments.of("unlinkAppeal", Event.UNLINK_APPEAL.toString()),
             Arguments.of("paymentAppeal", Event.PAYMENT_APPEAL.toString()),
@@ -177,6 +178,7 @@ class EventTest {
             Arguments.of("ariaCreateCase", Event.ARIA_CREATE_CASE.toString()),
             Arguments.of("progressMigratedCase", Event.PROGRESS_MIGRATED_CASE.toString()),
             Arguments.of("refundConfirmation", Event.REFUND_CONFIRMATION.toString()),
+            Arguments.of("cmrHearingCancelled", Event.CMR_HEARING_CANCELLED.toString()),
             Arguments.of("hearingCancelled", Event.HEARING_CANCELLED.toString()),
             Arguments.of("updateInterpreterBookingStatus", Event.UPDATE_INTERPRETER_BOOKING_STATUS.toString()),
             Arguments.of("updateInterpreterDetails", Event.UPDATE_INTERPRETER_DETAILS.toString()),
@@ -205,8 +207,10 @@ class EventTest {
             Arguments.of("queryManagementRaiseQuery", Event.QUERY_MANAGEMENT_RAISE_QUERY.toString()),
             Arguments.of("queryManagementRespondQuery", Event.QUERY_MANAGEMENT_RESPOND_QUERY.toString()),
             Arguments.of("generatePinInPost", Event.GENERATE_PIN_IN_POST.toString()),
+            Arguments.of("confirmHOReviewMaintained", Event.CONFIRM_HO_REVIEW_MAINTAINED.toString()),
             Arguments.of("forceCaseToPrepareForHearing", Event.FORCE_CASE_TO_PREPARE_FOR_HEARING.toString()),
             Arguments.of("sendLateTimelineNotice", Event.SEND_LATE_TIMELINE_NOTICE.toString()),
+            Arguments.of("stf24wDetermination", Event.STF_24W_DETERMINATION.toString()),
             Arguments.of("unknown", Event.UNKNOWN.toString())
         );
     }

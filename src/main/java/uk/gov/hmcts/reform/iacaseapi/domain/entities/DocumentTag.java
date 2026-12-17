@@ -1,5 +1,6 @@
 package uk.gov.hmcts.reform.iacaseapi.domain.entities;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonEnumDefaultValue;
 import com.fasterxml.jackson.annotation.JsonValue;
 
@@ -49,6 +50,7 @@ public enum DocumentTag {
     NOTICE_OF_ADJOURNED_HEARING("noticeOfAdjournedHearing"),
     APPEAL_WAS_NOT_SUBMITTED_SUPPORTING_DOCUMENT("appealWasNotSubmittedSupportingDocument"),
     INTERNAL_OUT_OF_TIME_DECISION_LETTER("internalOutOfTimeDecisionLetter"),
+    CMR_HEARING_CANCELLED_LETTER("cmrHearingCancelledLetter"),
     STF_24WEEKS_CASE_REVIEW_APPELLANT_DOCUMENT("stf24WeeksCaseReviewAppeallantDocument"),
     STF_24WEEKS_REMOVAL_DECISION_DOCUMENT("stf24WeeksRemovalDecisionDocument"),
     STF_24WEEKS_REMOVAL_DECISION_LETTER("stf24WeeksRemovalDecisionLetter"),
@@ -69,6 +71,7 @@ public enum DocumentTag {
     @JsonValue
     private final String id;
 
+    @JsonCreator
     DocumentTag(String id) {
         this.id = id;
     }

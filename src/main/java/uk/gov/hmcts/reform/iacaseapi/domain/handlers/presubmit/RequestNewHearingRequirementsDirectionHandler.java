@@ -1,24 +1,10 @@
 package uk.gov.hmcts.reform.iacaseapi.domain.handlers.presubmit;
 
-import static java.util.Collections.emptyList;
-import static java.util.Objects.requireNonNull;
-import static uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefinition.*;
-import static uk.gov.hmcts.reform.iacaseapi.domain.handlers.HandlerUtils.isIntegrated;
-
 import lombok.extern.slf4j.Slf4j;
-import java.util.List;
-import java.util.Optional;
-
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import uk.gov.hmcts.reform.iacaseapi.domain.DateProvider;
-import uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCase;
-import uk.gov.hmcts.reform.iacaseapi.domain.entities.Direction;
-import uk.gov.hmcts.reform.iacaseapi.domain.entities.DirectionTag;
-import uk.gov.hmcts.reform.iacaseapi.domain.entities.DocumentWithMetadata;
-import uk.gov.hmcts.reform.iacaseapi.domain.entities.HearingCentre;
-import uk.gov.hmcts.reform.iacaseapi.domain.entities.Parties;
-import uk.gov.hmcts.reform.iacaseapi.domain.entities.PreviousHearing;
+import uk.gov.hmcts.reform.iacaseapi.domain.entities.*;
 import uk.gov.hmcts.reform.iacaseapi.domain.entities.ccd.Event;
 import uk.gov.hmcts.reform.iacaseapi.domain.entities.ccd.HoursAndMinutes;
 import uk.gov.hmcts.reform.iacaseapi.domain.entities.ccd.HoursMinutes;
@@ -30,6 +16,14 @@ import uk.gov.hmcts.reform.iacaseapi.domain.entities.ccd.field.YesOrNo;
 import uk.gov.hmcts.reform.iacaseapi.domain.handlers.PreSubmitCallbackHandler;
 import uk.gov.hmcts.reform.iacaseapi.domain.service.DirectionAppender;
 import uk.gov.hmcts.reform.iacaseapi.domain.service.PreviousHearingAppender;
+
+import java.util.List;
+import java.util.Optional;
+
+import static java.util.Collections.emptyList;
+import static java.util.Objects.requireNonNull;
+import static uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefinition.*;
+import static uk.gov.hmcts.reform.iacaseapi.domain.handlers.HandlerUtils.isIntegrated;
 
 @Component
 @Slf4j
@@ -110,6 +104,7 @@ public class RequestNewHearingRequirementsDirectionHandler implements PreSubmitC
         asylumCase.clear(SEND_DIRECTION_DATE_DUE);
 
         writePreviousHearingsToAsylumCase(asylumCase);
+        asylumCase.clear(STF_24W_PREVIOUS_STATUS_WAS_YES_AUTO_GENERATED);
         return new PreSubmitCallbackResponse<>(asylumCase);
     }
 
@@ -137,22 +132,22 @@ public class RequestNewHearingRequirementsDirectionHandler implements PreSubmitC
 
         String listCaseHearingDate = null;
         String ariaListingReference = null;
-        String listCaseHearingLength = null;
+        Optional<HoursMinutes> listCaseHearingLength = Optional.empty();
 
         if (listCaseHearingCentre != null && !listCaseHearingCentre.equals(HearingCentre.DECISION_WITHOUT_HEARING) && !decisionWithoutHearing) {
             listCaseHearingDate = asylumCase.read(LIST_CASE_HEARING_DATE, String.class)
                     .orElseThrow(() -> new IllegalStateException("listCaseHearingDate is missing."));
 
             if (isIntegrated(asylumCase)) {
-                listCaseHearingLength = asylumCase.read(LISTING_LENGTH, HoursMinutes.class)
-                        .map(listingLength -> String.valueOf(listingLength.convertToIntegerMinutes()))
-                        .orElseThrow(() -> new IllegalStateException("listingLength is missing."));
+                listCaseHearingLength = Optional.of(asylumCase.read(LISTING_LENGTH, HoursMinutes.class)
+                        .orElseThrow(() -> new IllegalStateException("listingLength is missing.")));
             } else {
                 ariaListingReference = asylumCase.read(ARIA_LISTING_REFERENCE, String.class)
                         .orElseThrow(() -> new IllegalStateException("ariaListingReference is missing."));
 
-                listCaseHearingLength = asylumCase.read(LIST_CASE_HEARING_LENGTH, String.class)
-                        .orElseThrow(() -> new IllegalStateException("listCaseHearingLength is missing."));
+                listCaseHearingLength = Optional.of(new HoursMinutes(Integer.parseInt(
+                        asylumCase.read(LIST_CASE_HEARING_LENGTH, String.class)
+                                .orElseThrow(() -> new IllegalStateException("listCaseHearingLength is missing.")))));
             }
         }
 

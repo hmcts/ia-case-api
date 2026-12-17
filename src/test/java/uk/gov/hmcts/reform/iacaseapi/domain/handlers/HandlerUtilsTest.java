@@ -16,37 +16,33 @@ import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import uk.gov.hmcts.reform.iacaseapi.domain.entities.*;
 import uk.gov.hmcts.reform.iacaseapi.domain.entities.ccd.CaseDetails;
+import uk.gov.hmcts.reform.iacaseapi.domain.entities.ccd.Event;
+import uk.gov.hmcts.reform.iacaseapi.domain.entities.ccd.HomeOfficeAppellant;
+import uk.gov.hmcts.reform.iacaseapi.domain.entities.ccd.State;
 import uk.gov.hmcts.reform.iacaseapi.domain.entities.ccd.callback.Callback;
+import uk.gov.hmcts.reform.iacaseapi.domain.entities.ccd.callback.PreSubmitCallbackResponse;
 import uk.gov.hmcts.reform.iacaseapi.domain.entities.ccd.field.AddressUk;
 import uk.gov.hmcts.reform.iacaseapi.domain.entities.ccd.field.IdValue;
 import uk.gov.hmcts.reform.iacaseapi.domain.entities.ccd.field.JourneyType;
 import uk.gov.hmcts.reform.iacaseapi.domain.entities.ccd.field.YesOrNo;
+import uk.gov.hmcts.reform.iacaseapi.domain.service.HomeOfficeReferenceService;
 import uk.gov.hmcts.reform.iacaseapi.domain.service.LocationBasedFeatureToggler;
 import uk.gov.hmcts.reform.iacaseapi.domain.service.PartyIdService;
 import uk.gov.hmcts.reform.iacaseapi.infrastructure.clients.model.ccd.Organisation;
 import uk.gov.hmcts.reform.iacaseapi.infrastructure.clients.model.ccd.OrganisationPolicy;
 
 import java.io.IOException;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-import static uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefinition.*;
-import static org.mockito.ArgumentMatchers.*;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
+import static uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefinition.*;
 import static uk.gov.hmcts.reform.iacaseapi.domain.entities.HearingAdjournmentDay.BEFORE_HEARING_DATE;
 import static uk.gov.hmcts.reform.iacaseapi.domain.entities.HearingAdjournmentDay.ON_HEARING_DATE;
 import static uk.gov.hmcts.reform.iacaseapi.domain.entities.HearingCentre.GLASGOW;
@@ -63,6 +59,7 @@ import static uk.gov.hmcts.reform.iacaseapi.domain.handlers.HandlerUtils.*;
 @MockitoSettings(strictness = Strictness.LENIENT)
 class HandlerUtilsTest {
     private static final String ON_THE_PAPERS = "ONPPRS";
+    private static final String VALID_GWF = "GWF123456789";
 
     @Mock
     private Callback<AsylumCase> callback;
@@ -76,6 +73,14 @@ class HandlerUtilsTest {
     private AsylumCase asylumCaseBefore;
     @Mock
     private LocationBasedFeatureToggler locationBasedFeatureToggler;
+    @Mock
+    private HomeOfficeReferenceService hoReferenceService;
+    @Mock
+    private IdValue<HomeOfficeAppellant> idValue;
+    @Mock
+    private HomeOfficeAppellant appellant;
+    @Mock
+    private HomeOfficeAppellant appellant2;
     @Mock
     private List<IdValue<Subscriber>> mockSubscribers;
     @Mock
@@ -1076,8 +1081,9 @@ class HandlerUtilsTest {
         verify(asylumCase).remove(HOME_OFFICE_APPELLANT_DECISION_LETTER_DATE);
         verify(asylumCase).remove(HOME_OFFICE_APPELLANTS);
         verify(asylumCase).remove(HOME_OFFICE_APPELLANTS_SERIALISED_INTERNAL_USE_ONLY);
+        verify(asylumCase).remove(HAS_BEEN_VALIDATED_BY_NEW_HOME_OFFICE_API);
 
-        verify(asylumCase, times(6)).remove(any());
+        verify(asylumCase, times(7)).remove(any());
     }
 
     @Test
@@ -1455,7 +1461,7 @@ class HandlerUtilsTest {
     @Test
     void should_return_gwf_reference_number_when_home_office_reference_is_empty() {
 
-        when(asylumCase.read(HOME_OFFICE_REFERENCE_NUMBER, String.class)).thenReturn(Optional.of(""));
+        when(asylumCase.read(HOME_OFFICE_REFERENCE_NUMBER, String.class)).thenReturn(Optional.empty());
         when(asylumCase.read(GWF_REFERENCE_NUMBER, String.class)).thenReturn(Optional.of("GWF123456789"));
 
         String result = HandlerUtils.getUanOrGwf(asylumCase);
@@ -1528,5 +1534,193 @@ class HandlerUtilsTest {
         IllegalStateException exception =
             assertThrows(IllegalStateException.class, () -> HandlerUtils.isDecisionWithHearing(asylumCase));
         assertEquals("Appeal type is not present", exception.getMessage());
+    }
+
+    @Test
+    void shouldValidateEditPersonalData_return_true() {
+        when(callback.getEvent()).thenReturn(Event.EDIT_APPELLANT_PERSONAL_DATA);
+        when(callback.getCaseDetails()).thenReturn(caseDetails);
+        when(caseDetails.getCaseData()).thenReturn(asylumCase);
+        when(asylumCase.read(HAS_BEEN_VALIDATED_BY_NEW_HOME_OFFICE_API, YesOrNo.class)).thenReturn(Optional.of(YES));
+
+        assertTrue(shouldValidateEditPersonalData(callback));
+    }
+
+    @Test
+    void shouldValidateEditPersonalData_return_false_bad_event() {
+        when(callback.getEvent()).thenReturn(Event.SUBMIT_APPEAL);
+        when(callback.getCaseDetails()).thenReturn(caseDetails);
+        when(caseDetails.getCaseData()).thenReturn(asylumCase);
+
+        assertFalse(shouldValidateEditPersonalData(callback));
+    }
+
+    @Test
+    void shouldValidateEditPersonalData_return_false_unvalidated() {
+        when(callback.getEvent()).thenReturn(Event.EDIT_APPELLANT_PERSONAL_DATA);
+        when(callback.getCaseDetails()).thenReturn(caseDetails);
+        when(caseDetails.getCaseData()).thenReturn(asylumCase);
+        when(asylumCase.read(HAS_BEEN_VALIDATED_BY_NEW_HOME_OFFICE_API, YesOrNo.class)).thenReturn(Optional.empty());
+
+        assertFalse(shouldValidateEditPersonalData(callback));
+    }
+
+    @Test
+    void given_currently_stf24_returns_true() {
+        when(asylumCase.read(STF_24W_CURRENT_STATUS_AUTO_GENERATED, YesOrNo.class)).thenReturn(Optional.of(YesOrNo.YES));
+        assertTrue(HandlerUtils.isCurrently24WeekStfCase(asylumCase));
+    }
+
+    @Test
+    void given_not_currently_stf24_returns_false() {
+        when(asylumCase.read(STF_24W_CURRENT_STATUS_AUTO_GENERATED, YesOrNo.class)).thenReturn(Optional.of(YesOrNo.NO));
+        assertFalse(HandlerUtils.isCurrently24WeekStfCase(asylumCase));
+    }
+
+    @ParameterizedTest
+    @CsvSource(value = {
+        "null, null, false",
+        "2024-01-01, null, false",
+        "2024-01-01, 2024-01-20, false",
+        "null, 2024-01-01, false",
+        "2024-01-20, 2024-01-01, true",
+        "2024-01-20, 2024-01-20, true",
+        "2024-01-20, null, true",
+        "null, 2024-01-20, true"
+    }, nullValues = {"null"})
+    void caseReceivedAfterLive_scenarios(String tribReceivedDate, String appealSubmittedDate, boolean expected) {
+        when(callback.getCaseDetails()).thenReturn(caseDetails);
+        when(caseDetails.getCaseData()).thenReturn(asylumCase);
+        when(asylumCase.read(TRIBUNAL_RECEIVED_DATE)).thenReturn(Optional.ofNullable(tribReceivedDate));
+        when(asylumCase.read(APPEAL_SUBMISSION_DATE)).thenReturn(Optional.ofNullable(appealSubmittedDate));
+
+        assertEquals(expected, HandlerUtils.caseReceivedAfterLive(asylumCase, LocalDate.of(2024, 1, 10)));
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = State.class, names = {"PENDING_PAYMENT", "APPEAL_SUBMITTED", "AWAITING_RESPONDENT_EVIDENCE"})
+    void handle24wValidity_should_return_no_errors_if_valid(State state) {
+        when(callback.getCaseDetails()).thenReturn(caseDetails);
+        when(caseDetails.getCaseData()).thenReturn(asylumCase);
+        when(caseDetails.getState()).thenReturn(state);
+        when(asylumCase.read(TRIBUNAL_RECEIVED_DATE)).thenReturn(Optional.of("2024-01-10"));
+        when(asylumCase.read(APPELLANT_IN_DETENTION, YesOrNo.class)).thenReturn(Optional.of(NO));
+        when(asylumCase.read(APPEAL_OUT_OF_COUNTRY, YesOrNo.class)).thenReturn(Optional.of(NO));
+
+        PreSubmitCallbackResponse<AsylumCase> response = HandlerUtils.handle24wValidity(callback, LocalDate.of(2024, 1, 1));
+
+        assertTrue(response.getErrors().isEmpty());
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = State.class, names = {"PENDING_PAYMENT", "APPEAL_SUBMITTED", "AWAITING_RESPONDENT_EVIDENCE"},
+        mode = EnumSource.Mode.EXCLUDE)
+    void handle24wValidity_should_return_error_if_invalid_state(State state) {
+        when(callback.getCaseDetails()).thenReturn(caseDetails);
+        when(caseDetails.getCaseData()).thenReturn(asylumCase);
+        when(caseDetails.getState()).thenReturn(state);
+        when(asylumCase.read(TRIBUNAL_RECEIVED_DATE)).thenReturn(Optional.of("2024-01-10"));
+        when(asylumCase.read(APPELLANT_IN_DETENTION, YesOrNo.class)).thenReturn(Optional.of(NO));
+        when(asylumCase.read(APPEAL_OUT_OF_COUNTRY, YesOrNo.class)).thenReturn(Optional.of(NO));
+
+        PreSubmitCallbackResponse<AsylumCase> response = HandlerUtils.handle24wValidity(callback, LocalDate.of(2024, 1, 10));
+
+        assertFalse(response.getErrors().isEmpty());
+        assertEquals(1, response.getErrors().size());
+        assertTrue(response.getErrors().contains("This event cannot be run on this case at this time"));
+    }
+
+    @Test
+    void handle24wValidity_should_return_error_if_received_early() {
+        when(callback.getCaseDetails()).thenReturn(caseDetails);
+        when(caseDetails.getCaseData()).thenReturn(asylumCase);
+        when(caseDetails.getState()).thenReturn(State.AWAITING_RESPONDENT_EVIDENCE);
+        when(asylumCase.read(TRIBUNAL_RECEIVED_DATE)).thenReturn(Optional.of("2024-01-01"));
+        when(asylumCase.read(APPELLANT_IN_DETENTION, YesOrNo.class)).thenReturn(Optional.of(NO));
+        when(asylumCase.read(APPEAL_OUT_OF_COUNTRY, YesOrNo.class)).thenReturn(Optional.of(NO));
+
+        PreSubmitCallbackResponse<AsylumCase> response = HandlerUtils.handle24wValidity(callback, LocalDate.of(2024, 1, 10));
+
+        assertFalse(response.getErrors().isEmpty());
+        assertEquals(1, response.getErrors().size());
+        assertTrue(response.getErrors().contains("This event cannot be run on a case created before 10/01/2024"));
+    }
+
+    @Test
+    void handle24wValidity_should_return_error_if_in_detention() {
+        when(callback.getCaseDetails()).thenReturn(caseDetails);
+        when(caseDetails.getCaseData()).thenReturn(asylumCase);
+        when(caseDetails.getState()).thenReturn(State.AWAITING_RESPONDENT_EVIDENCE);
+        when(asylumCase.read(TRIBUNAL_RECEIVED_DATE)).thenReturn(Optional.of("2024-01-10"));
+        when(asylumCase.read(APPELLANT_IN_DETENTION, YesOrNo.class)).thenReturn(Optional.of(YES));
+        when(asylumCase.read(APPEAL_OUT_OF_COUNTRY, YesOrNo.class)).thenReturn(Optional.of(NO));
+
+        PreSubmitCallbackResponse<AsylumCase> response = HandlerUtils.handle24wValidity(callback, LocalDate.of(2024, 1, 10));
+
+        assertFalse(response.getErrors().isEmpty());
+        assertEquals(1, response.getErrors().size());
+        assertTrue(response.getErrors().contains("This event cannot be run on a detained case"));
+    }
+
+    @Test
+    void handle24wValidity_should_return_error_if_ooc() {
+        when(callback.getCaseDetails()).thenReturn(caseDetails);
+        when(caseDetails.getCaseData()).thenReturn(asylumCase);
+        when(caseDetails.getState()).thenReturn(State.AWAITING_RESPONDENT_EVIDENCE);
+        when(asylumCase.read(TRIBUNAL_RECEIVED_DATE)).thenReturn(Optional.of("2024-01-10"));
+        when(asylumCase.read(APPELLANT_IN_DETENTION, YesOrNo.class)).thenReturn(Optional.of(NO));
+        when(asylumCase.read(APPEAL_OUT_OF_COUNTRY, YesOrNo.class)).thenReturn(Optional.of(YES));
+
+        PreSubmitCallbackResponse<AsylumCase> response = HandlerUtils.handle24wValidity(callback, LocalDate.of(2024, 1, 10));
+
+        assertFalse(response.getErrors().isEmpty());
+        assertEquals(1, response.getErrors().size());
+        assertTrue(response.getErrors().contains("This event cannot be run on an out of country case"));
+    }
+
+    @Test
+    void handle24wValidity_should_return_errors_if_all_checks_fail() {
+        when(callback.getCaseDetails()).thenReturn(caseDetails);
+        when(caseDetails.getCaseData()).thenReturn(asylumCase);
+        when(caseDetails.getState()).thenReturn(State.CASE_BUILDING);
+        when(asylumCase.read(TRIBUNAL_RECEIVED_DATE)).thenReturn(Optional.of("2024-01-01"));
+        when(asylumCase.read(APPELLANT_IN_DETENTION, YesOrNo.class)).thenReturn(Optional.of(YES));
+        when(asylumCase.read(APPEAL_OUT_OF_COUNTRY, YesOrNo.class)).thenReturn(Optional.of(YES));
+
+        PreSubmitCallbackResponse<AsylumCase> response = HandlerUtils.handle24wValidity(callback, LocalDate.of(2024, 1, 10));
+
+        assertFalse(response.getErrors().isEmpty());
+        assertEquals(4, response.getErrors().size());
+        assertThat(response.getErrors())
+            .contains("This event cannot be run on this case at this time")
+            .contains("This event cannot be run on a case created before 10/01/2024")
+            .contains("This event cannot be run on a detained case")
+            .contains("This event cannot be run on an out of country case");
+    }
+
+    @ParameterizedTest
+    @CsvSource(value = {
+        "null, null",
+        "null, NO",
+        "null, YES",
+        "1234-1234-1234-1234, null",
+        "1234-1234-1234-1234, NO",
+        "1234-1234-1234-1234, YES",
+        "GWF123456789, null",
+        "GWF123456789, YES"
+    }, nullValues = "null")
+    void isGwfReferenceAndOoc_false(String hoRef, YesOrNo inUk) {
+        when(asylumCase.read(HOME_OFFICE_REFERENCE_NUMBER, String.class)).thenReturn(Optional.ofNullable(hoRef));
+        when(asylumCase.read(APPELLANT_IN_UK, YesOrNo.class)).thenReturn(Optional.ofNullable(inUk));
+
+        assertFalse(HandlerUtils.isGwfReferenceAndOoc(asylumCase));
+    }
+
+    @Test
+    void isGwfReferenceAndOoc_true() {
+        when(asylumCase.read(HOME_OFFICE_REFERENCE_NUMBER, String.class)).thenReturn(Optional.of("GWF123456789"));
+        when(asylumCase.read(APPELLANT_IN_UK, YesOrNo.class)).thenReturn(Optional.of(NO));
+
+        assertTrue(HandlerUtils.isGwfReferenceAndOoc(asylumCase));
     }
 }
