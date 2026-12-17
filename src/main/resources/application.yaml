@@ -277,7 +277,6 @@ security:
       - "uploadAddendumEvidenceLegalRep"
       - "draftHearingRequirements"
       - "shareACase"
-      - "requestHearingRequirementsFeature"
       - "uploadAddendumEvidenceLegalRep"
       - "applyForFTPAAppellant"
       - "updateLegalRepresentativesDetails"

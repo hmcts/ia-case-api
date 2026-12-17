@@ -15,10 +15,8 @@
     }
   },
   "expectation": {
-    "status": 200,
-    "errors": [
-      "You cannot submit your hearing requirements before the Home Office response has been uploaded."
-    ],
+    "status": 403,
+    "errors": [],
     "caseData": {
       "template": "minimal-appeal-submitted.json",
       "replacements": {
