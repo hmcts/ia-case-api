@@ -100,7 +100,7 @@ class DirectionDueDateValidatorTest {
         when(callback.getCaseDetails()).thenReturn(caseDetails);
         when(caseDetails.getCaseData()).thenReturn(asylumCase);
         when(callback.getEvent()).thenReturn(Event.CHANGE_DIRECTION_DUE_DATE);
-        when(callback.getPageId()).thenReturn("changeDirectionDueDate");
+        when(callback.getPageId()).thenReturn("changeDirectionDueDate2");
         when(dateProvider.now()).thenReturn(LocalDate.of(2025, 1, 10));
 
         when(asylumCase.read(DIRECTION_EDIT_DATE_DUE, String.class))
@@ -138,7 +138,7 @@ class DirectionDueDateValidatorTest {
         when(callback.getCaseDetails()).thenReturn(caseDetails);
         when(caseDetails.getCaseData()).thenReturn(asylumCase);
         when(callback.getEvent()).thenReturn(Event.CHANGE_DIRECTION_DUE_DATE);
-        when(callback.getPageId()).thenReturn("changeDirectionDueDate");
+        when(callback.getPageId()).thenReturn("changeDirectionDueDate2");
         when(dateProvider.now()).thenReturn(LocalDate.of(2025, 1, 10));
 
         when(asylumCase.read(DIRECTION_EDIT_DATE_DUE, String.class))
@@ -156,7 +156,7 @@ class DirectionDueDateValidatorTest {
         when(callback.getCaseDetails()).thenReturn(caseDetails);
         when(caseDetails.getCaseData()).thenReturn(asylumCase);
         when(callback.getEvent()).thenReturn(Event.CHANGE_DIRECTION_DUE_DATE);
-        when(callback.getPageId()).thenReturn("changeDirectionDueDate");
+        when(callback.getPageId()).thenReturn("changeDirectionDueDate2");
         when(dateProvider.now()).thenReturn(LocalDate.of(2025, 1, 10));
 
         when(asylumCase.read(DIRECTION_EDIT_DATE_DUE, String.class))
@@ -174,7 +174,7 @@ class DirectionDueDateValidatorTest {
         when(callback.getCaseDetails()).thenReturn(caseDetails);
         when(caseDetails.getCaseData()).thenReturn(asylumCase);
         when(callback.getEvent()).thenReturn(Event.CHANGE_DIRECTION_DUE_DATE);
-        when(callback.getPageId()).thenReturn("changeDirectionDueDate");
+        when(callback.getPageId()).thenReturn("changeDirectionDueDate2");
 
         when(asylumCase.read(DIRECTION_EDIT_DATE_DUE, String.class))
                 .thenReturn(Optional.empty());
@@ -245,7 +245,7 @@ class DirectionDueDateValidatorTest {
     void should_handle_change_direction_due_date_mid_event() {
 
         when(callback.getEvent()).thenReturn(Event.CHANGE_DIRECTION_DUE_DATE);
-        when(callback.getPageId()).thenReturn("changeDirectionDueDate");
+        when(callback.getPageId()).thenReturn("changeDirectionDueDate2");
 
         assertTrue(handler.canHandle(
                 PreSubmitCallbackStage.MID_EVENT,
