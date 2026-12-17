@@ -8,6 +8,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
+
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import uk.gov.hmcts.reform.iacaseapi.domain.entities.*;
 import uk.gov.hmcts.reform.iacaseapi.domain.entities.ccd.Event;
@@ -17,6 +19,7 @@ import uk.gov.hmcts.reform.iacaseapi.domain.entities.ccd.callback.PreSubmitCallb
 import uk.gov.hmcts.reform.iacaseapi.domain.entities.ccd.field.IdValue;
 import uk.gov.hmcts.reform.iacaseapi.domain.handlers.PreSubmitCallbackHandler;
 
+@Slf4j
 @Component
 public class ChangeDirectionDueMidEvent implements PreSubmitCallbackHandler<AsylumCase> {
 
@@ -51,6 +54,7 @@ public class ChangeDirectionDueMidEvent implements PreSubmitCallbackHandler<Asyl
         DynamicList directionList = asylumCase.read(AsylumCaseFieldDefinition.DIRECTION_LIST, DynamicList.class)
             .orElseThrow(() -> new IllegalStateException("directionList is missing"));
 
+        log.info("Change direction due date mid event: {}", DIRECTION_EDIT_DATE_DUE);
         maybeDirections
             .orElse(emptyList())
             .stream()
