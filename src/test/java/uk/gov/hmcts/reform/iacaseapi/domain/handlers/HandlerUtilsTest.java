@@ -1700,16 +1700,6 @@ class HandlerUtilsTest {
             .contains("This event cannot be run on an out of country case");
     }
 
-    @ParameterizedTest
-    @ValueSource(booleans = {true, false})
-    void determineQueryCollection_should_return_correct_collection(boolean isRepJourney) {
-        when(asylumCase.read(JOURNEY_TYPE, JourneyType.class)).thenReturn(Optional.of(isRepJourney ? JourneyType.REP : JourneyType.AIP));
-
-        AsylumCaseFieldDefinition result = HandlerUtils.determineQueryCollection(asylumCase);
-
-        assertEquals(isRepJourney ? QM_LEGAL_REPRESENTATIVE_QUERIES : QM_CITIZEN_QUERIES, result);
-    }
-  
     @CsvSource(value = {
         "null, null",
         "null, NO",

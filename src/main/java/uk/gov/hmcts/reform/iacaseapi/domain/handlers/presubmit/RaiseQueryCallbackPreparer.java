@@ -13,7 +13,6 @@ import uk.gov.hmcts.reform.iacaseapi.infrastructure.controllers.model.querymanag
 
 import static java.util.Collections.emptyList;
 import static java.util.Objects.requireNonNull;
-import static uk.gov.hmcts.reform.iacaseapi.domain.handlers.HandlerUtils.determineQueryCollection;
 
 @Slf4j
 @Component
@@ -37,10 +36,9 @@ public class RaiseQueryCallbackPreparer implements PreSubmitCallbackHandler<Asyl
         }
 
         final AsylumCase asylumCase = callback.getCaseDetails().getCaseData();
-        AsylumCaseFieldDefinition targetCollection = determineQueryCollection(asylumCase);
 
         CaseQueriesCollection maybeQueries =
-            asylumCase.read(targetCollection, CaseQueriesCollection.class)
+            asylumCase.read(AsylumCaseFieldDefinition.QM_LEGAL_REPRESENTATIVE_QUERIES, CaseQueriesCollection.class)
                 .orElse(null);
 
         if (maybeQueries == null) {
@@ -49,7 +47,7 @@ public class RaiseQueryCallbackPreparer implements PreSubmitCallbackHandler<Asyl
                     .caseMessages(emptyList())
                     .build();
 
-            asylumCase.write(targetCollection, queries);
+            asylumCase.write(AsylumCaseFieldDefinition.QM_LEGAL_REPRESENTATIVE_QUERIES, queries);
         }
 
         return new PreSubmitCallbackResponse<>(asylumCase);

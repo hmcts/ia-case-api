@@ -20,7 +20,6 @@ import java.util.*;
 
 import static java.util.Objects.requireNonNull;
 import static uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefinition.QM_LATEST_QUERY;
-import static uk.gov.hmcts.reform.iacaseapi.domain.handlers.HandlerUtils.determineQueryCollection;
 
 @Slf4j
 @Component
@@ -46,10 +45,9 @@ public class RaiseQueryCallbackHandler implements PreSubmitCallbackHandler<Asylu
 
         AsylumCase asylumCase = callback.getCaseDetails().getCaseData();
 
-        AsylumCaseFieldDefinition queryCollection = determineQueryCollection(asylumCase);
 
         List<IdValue<CaseMessage>> queries =
-            asylumCase.read(queryCollection, CaseQueriesCollection.class)
+            asylumCase.read(AsylumCaseFieldDefinition.QM_LEGAL_REPRESENTATIVE_QUERIES, CaseQueriesCollection.class)
                 .map(CaseQueriesCollection::getCaseMessages)
                 .orElse(Collections.emptyList());
 
