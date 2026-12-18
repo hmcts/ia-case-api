@@ -57,7 +57,6 @@ public class EditDocsAboutToSubmitHandler implements PreSubmitCallbackHandler<As
         editDocsCaseNoteService.writeAuditCaseNoteForGivenCaseId(caseId, asylumCase, asylumCaseBefore);
         editDocService.cleanUpOverviewTabDocs(asylumCase, asylumCaseBefore);
         editDocService.cleanUpAppealTabDocs(asylumCase, asylumCaseBefore);
-        editDocService.cleanUpLegalRepDocs(asylumCase, asylumCaseBefore);
         updateEjpDocumentFields(asylumCase);
         return new PreSubmitCallbackResponse<>(asylumCase);
     }

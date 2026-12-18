@@ -49,12 +49,6 @@ public class EditDocsService {
         cleanUpAppealDocumentList(asylumCase, REASONS_FOR_APPEAL_DOCUMENTS, deletedLRDocIds);
     }
 
-    public void cleanUpLegalRepDocs(AsylumCase asylumCase, AsylumCase asylumCaseBefore) {
-        List<String> deletedLRDocIds = getDeletedAppealDocIds(asylumCase, asylumCaseBefore);
-        cleanUpDocumentWithDescriptionList(asylumCase, UPLOAD_THE_NOTICE_OF_DECISION_DOCS, deletedLRDocIds);
-        cleanUpAppealDocumentList(asylumCase, LEGAL_REPRESENTATIVE_DOCUMENTS, deletedLRDocIds);
-    }
-
     private void cleanUpDocumentList(
             AsylumCase asylumCase,
             AsylumCaseFieldDefinition documentType,
@@ -105,30 +99,6 @@ public class EditDocsService {
                 asylumCase.clear(REASONS_FOR_APPEAL_DECISION);
                 asylumCase.clear(REASONS_FOR_APPEAL_DATE_UPLOADED);
             }
-        });
-    }
-
-    private void cleanUpDocumentWithDescriptionList(
-        AsylumCase asylumCase,
-        AsylumCaseFieldDefinition documentType,
-        List<String> deletedDocIds
-    ) {
-        Optional<List<IdValue<DocumentWithDescription>>> currentDocuments =
-            asylumCase.read(documentType);
-
-        currentDocuments.ifPresent(documents -> {
-            List<IdValue<DocumentWithDescription>> filteredDocuments = documents.stream()
-                .filter(idValue ->
-                            !isDeletedDocument(
-                                idValue.getValue().getDocument().isPresent()
-                                    ? idValue.getValue().getDocument().get()
-                                    : null,
-                                deletedDocIds
-                            )
-                )
-                .toList();
-
-            asylumCase.write(documentType, filteredDocuments);
         });
     }
 
