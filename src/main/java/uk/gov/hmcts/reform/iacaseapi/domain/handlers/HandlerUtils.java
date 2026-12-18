@@ -1175,4 +1175,8 @@ public class HandlerUtils {
         return (tribunalReceivedDate.isPresent() && !LocalDate.parse(tribunalReceivedDate.get()).isBefore(stf24wLiveDate))
             || (tribunalReceivedDate.isEmpty() && appealSubmissionDate.isPresent() && !LocalDate.parse(appealSubmissionDate.get()).isBefore(stf24wLiveDate));
     }
+
+    public static AsylumCaseFieldDefinition determineQueryCollection(AsylumCase asylumCase) {
+        return AsylumCaseFieldDefinition.QM_LEGAL_REPRESENTATIVE_QUERIES;
+    }
 }
