@@ -28,7 +28,6 @@ import static uk.gov.hmcts.reform.iacaseapi.domain.entities.AppealType.EU;
 import static uk.gov.hmcts.reform.iacaseapi.domain.entities.AppealType.HU;
 import static uk.gov.hmcts.reform.iacaseapi.domain.entities.AppealType.PA;
 import static uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefinition.*;
-import static uk.gov.hmcts.reform.iacaseapi.domain.handlers.HandlerUtils.isAipJourney;
 
 @Component
 @Slf4j
@@ -91,18 +90,17 @@ public class SubmitAppealHandler implements PreSubmitCallbackHandler<AsylumCase>
             case FeeRemissionType.ASYLUM_SUPPORT:
                 String asylumSupportReference;
 
-                if (!isAipJourney(asylumCase)) {
-                    asylumSupportReference = asylumCase.read(ASYLUM_SUPPORT_REFERENCE, String.class).orElse("");
-                    Optional<Document>  asylumSupportDocument = asylumCase.read(ASYLUM_SUPPORT_DOCUMENT);
+                asylumSupportReference = asylumCase.read(ASYLUM_SUPPORT_REFERENCE, String.class).orElse("");
+                Optional<Document>  asylumSupportDocument = asylumCase.read(ASYLUM_SUPPORT_DOCUMENT);
 
-                    tempPreviousRemissionDetails =
-                        remissionDetailsAppender.appendAsylumSupportRemissionDetails(
-                            emptyList(),
-                            feeRemissionType,
-                            asylumSupportReference,
-                            asylumSupportDocument.orElse(null)
-                        );
-                }
+                tempPreviousRemissionDetails =
+                    remissionDetailsAppender.appendAsylumSupportRemissionDetails(
+                        emptyList(),
+                        feeRemissionType,
+                        asylumSupportReference,
+                        asylumSupportDocument.orElse(null)
+                    );
+
                 break;
 
             case FeeRemissionType.LEGAL_AID:
