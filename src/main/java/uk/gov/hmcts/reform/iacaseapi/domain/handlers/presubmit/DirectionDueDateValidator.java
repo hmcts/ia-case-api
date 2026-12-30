@@ -73,11 +73,27 @@ public class DirectionDueDateValidator implements PreSubmitCallbackHandler<Asylu
             Optional<String> directionEditDueDate =
                     asylumCase.read(DIRECTION_EDIT_DATE_DUE, String.class);
             log.info("Direction edit due date: {}", directionEditDueDate.orElse("not present"));
+
+            log.info("Submitted direction due date: {}",
+                    directionEditDueDate.orElse("not present"));
+
             validateDueDate(directionEditDueDate, response, callback);
+
+            log.info("Direction due date after validation: {}",
+                    asylumCase.read(DIRECTION_EDIT_DATE_DUE, String.class)
+                            .orElse("not present"));
         } else {
             Optional<String> sendDirectionDueDate =
                     asylumCase.read(SEND_DIRECTION_DATE_DUE, String.class);
 
+            log.info("Submitted direction due date: {}",
+                    sendDirectionDueDate.orElse("not present"));
+
+            validateDueDate(sendDirectionDueDate, response, callback);
+
+            log.info("Direction due date after validation: {}",
+                    asylumCase.read(SEND_DIRECTION_DATE_DUE, String.class)
+                            .orElse("not present"));
             validateDueDate(sendDirectionDueDate, response, callback);
         }
 
