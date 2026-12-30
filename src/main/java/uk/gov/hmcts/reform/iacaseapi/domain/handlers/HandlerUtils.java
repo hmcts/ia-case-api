@@ -923,19 +923,6 @@ public class HandlerUtils {
             .orElse(asylumCase.read(GWF_REFERENCE_NUMBER, String.class).orElse(""));
     }
 
-    public static boolean isDecisionWithHearing(AsylumCase asylumCase) {
-        AppealType appealType = asylumCase.read(APPEAL_TYPE, AppealType.class).orElse(null);
-        return switch (appealType) {
-            case PA, EA, EU, HU -> asylumCase.read(DECISION_HEARING_FEE_OPTION, String.class)
-                .orElse("")
-                .equals("decisionWithHearing");
-            case RP, DC -> asylumCase.read(RP_DC_APPEAL_HEARING_OPTION, String.class)
-                .orElse("")
-                .equals("decisionWithHearing");
-            case null, default -> throw new IllegalStateException("Appeal type is not present");
-        };
-    }
-
     public static PreSubmitCallbackResponse<AsylumCase> validateHomeOfficeReference(
         Callback<AsylumCase> callback, AsylumCase asylumCase, String homeOfficeReferenceNumber, HomeOfficeReferenceService homeOfficeReferenceService) {
 

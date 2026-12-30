@@ -160,6 +160,7 @@ public class SendNotificationHandler implements PreSubmitCallbackHandler<AsylumC
             Event.DECIDE_COSTS_APPLICATION,
             Event.DECIDE_FTPA_APPLICATION,
             Event.UPDATE_TRIBUNAL_DECISION,
+            Event.UPDATE_FTPA_DECISION,
             Event.RECORD_REMISSION_REMINDER,
             Event.MARK_APPEAL_AS_REMITTED,
             Event.REFUND_CONFIRMATION,
@@ -267,6 +268,7 @@ public class SendNotificationHandler implements PreSubmitCallbackHandler<AsylumC
             Event.REMOVE_STATUTORY_TIMEFRAME_24_WEEKS,
             Event.SEND_LATE_TIMELINE_NOTICE,
             Event.COMPLETE_CASE_REVIEW,
+            Event.UPDATE_FTPA_DECISION,
             Event.CONFIRM_HO_REVIEW_MAINTAINED
         );
 
