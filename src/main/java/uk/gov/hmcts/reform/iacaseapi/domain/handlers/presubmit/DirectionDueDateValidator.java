@@ -65,6 +65,10 @@ public class DirectionDueDateValidator implements PreSubmitCallbackHandler<Asylu
             throw new IllegalStateException("Cannot handle callback");
         }
 
+        log.info("DirectionDueDateValidator triggered");
+        log.info("Event: {}", callback.getEvent());
+        log.info("Page ID: {}", callback.getPageId());
+
         AsylumCase asylumCase = callback.getCaseDetails().getCaseData();
 
         PreSubmitCallbackResponse<AsylumCase> response =
