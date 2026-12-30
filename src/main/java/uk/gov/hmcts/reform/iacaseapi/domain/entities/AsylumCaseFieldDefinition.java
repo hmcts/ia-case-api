@@ -3057,6 +3057,9 @@ public enum AsylumCaseFieldDefinition {
     QM_LATEST_QUERY(
         "qmLatestQuery", new TypeReference<List<IdValue<LatestQuery>>>(){}),
 
+    WAS_LATEST_QUERY_BY_STAFF(
+        "wasLatestQueryByStaff", new TypeReference<YesOrNo>(){}),
+
     XUI_BANNER_TEXT(
             "xuiBannerText", new TypeReference<String>(){}),
   
