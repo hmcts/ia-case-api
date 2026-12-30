@@ -39,5 +39,6 @@ public class CaseMessage {
     private String parentId;
     private String messageType;
     private YesOrNo isClosed;
+    private YesOrNo isHmctsStaff;
 
 }

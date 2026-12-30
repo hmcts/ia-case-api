@@ -291,6 +291,7 @@ security:
       - "respondToCosts"
       - "addEvidenceForCosts"
       - "queryManagementRaiseQuery"
+      - "queryManagementRespondQuery"
     tribunal-caseworker:
       - "appellantInPersonManual"
       - "moveToPaymentPending"
@@ -391,6 +392,7 @@ security:
       - "sendPipToNonLegalRep"
       - "joinAppealConfirmation"
       - "generatePinInPost"
+      - "queryManagementRaiseQuery"
       - "queryManagementRespondQuery"
       - "confirmHOReviewMaintained"
     challenged-access-legal-operations:
@@ -492,6 +494,7 @@ security:
       - "sendPipToNonLegalRep"
       - "joinAppealConfirmation"
       - "generatePinInPost"
+      - "queryManagementRaiseQuery"
       - "queryManagementRespondQuery"
     senior-tribunal-caseworker:
       - "appellantInPersonManual"
@@ -593,6 +596,7 @@ security:
       - "sendPipToNonLegalRep"
       - "joinAppealConfirmation"
       - "generatePinInPost"
+      - "queryManagementRaiseQuery"
       - "queryManagementRespondQuery"
       - "confirmHOReviewMaintained"
     hearing-centre-admin:
@@ -674,6 +678,7 @@ security:
       - "joinAppealConfirmation"
       - "requestRespondentEvidence"
       - "generatePinInPost"
+      - "queryManagementRaiseQuery"
       - "queryManagementRespondQuery"
     ctsc:
       - "appellantInPersonManual"
@@ -751,6 +756,7 @@ security:
       - "joinAppealConfirmation"
       - "forceDecidedState"
       - "forceFtpaDecidedState"
+      - "queryManagementRaiseQuery"
       - "queryManagementRespondQuery"
       - "requestRespondentEvidence"
       - "generatePinInPost"
@@ -832,6 +838,7 @@ security:
       - "joinAppealConfirmation"
       - "requestRespondentEvidence"
       - "generatePinInPost"
+      - "queryManagementRaiseQuery"
       - "queryManagementRespondQuery"
     national-business-centre:
       - "appellantInPersonManual"
@@ -910,6 +917,7 @@ security:
       - "joinAppealConfirmation"
       - "requestRespondentEvidence"
       - "generatePinInPost"
+      - "queryManagementRaiseQuery"
       - "queryManagementRespondQuery"
     challenged-access-ctsc:
       - "appellantInPersonManual"
@@ -988,6 +996,7 @@ security:
       - "joinAppealConfirmation"
       - "requestRespondentEvidence"
       - "generatePinInPost"
+      - "queryManagementRaiseQuery"
       - "queryManagementRespondQuery"
     challenged-access-admin:
       - "appellantInPersonManual"
@@ -1067,6 +1076,7 @@ security:
       - "joinAppealConfirmation"
       - "requestRespondentEvidence"
       - "generatePinInPost"
+      - "queryManagementRaiseQuery"
       - "queryManagementRespondQuery"
     caseworker-ia-homeofficeapc:
       - "uploadHomeOfficeBundle"

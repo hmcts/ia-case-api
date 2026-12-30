@@ -20,6 +20,7 @@ import java.util.*;
 
 import static java.util.Objects.requireNonNull;
 import static uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefinition.QM_LATEST_QUERY;
+import static uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefinition.WAS_LATEST_QUERY_BY_STAFF;
 
 @Slf4j
 @Component
@@ -68,6 +69,7 @@ public class RaiseQueryCallbackHandler implements PreSubmitCallbackHandler<Asylu
         }
 
         CaseMessage message = latestMessage.get();
+        asylumCase.write(WAS_LATEST_QUERY_BY_STAFF, Optional.ofNullable(message.getIsHmctsStaff()).orElse(YesOrNo.NO));
 
         LatestQuery latestQuery = LatestQuery.builder()
             .queryId(message.getId())

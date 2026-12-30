@@ -3,6 +3,8 @@ package uk.gov.hmcts.reform.iacaseapi.domain.handlers.presubmit;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
 import org.mockito.Mock;
@@ -26,8 +28,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
-import static uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefinition.QM_LATEST_QUERY;
-import static uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefinition.QM_LEGAL_REPRESENTATIVE_QUERIES;
+import static uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefinition.*;
 
 @MockitoSettings(strictness = Strictness.LENIENT)
 @ExtendWith(MockitoExtension.class)
@@ -104,5 +105,30 @@ class RaiseQueryCallbackHandlerTest {
         handler.handle(PreSubmitCallbackStage.ABOUT_TO_SUBMIT, callback);
 
         verify(asylumCase, never()).write(eq(QM_LATEST_QUERY), any());
+    }
+
+
+    @ParameterizedTest
+    @CsvSource(value = {"YES,YES", "NO,NO", "null,NO"}, nullValues = "null")
+    void should_write_staff_correctly(YesOrNo isStaff, YesOrNo writtenStaff) {
+        CaseMessage message = new CaseMessage();
+        message.setId("msg1");
+        message.setIsHmctsStaff(isStaff);
+        message.setCreatedOn(OffsetDateTime.parse("2026-03-03T13:26:11.579Z"));
+
+        List<IdValue<CaseMessage>> caseMessages =
+            List.of(new IdValue<>("msg1", message));
+
+        CaseQueriesCollection collection =
+            CaseQueriesCollection.builder()
+                .caseMessages(caseMessages)
+                .build();
+
+        when(asylumCase.read(QM_LEGAL_REPRESENTATIVE_QUERIES, CaseQueriesCollection.class))
+            .thenReturn(Optional.of(collection));
+
+        handler.handle(PreSubmitCallbackStage.ABOUT_TO_SUBMIT, callback);
+
+        verify(asylumCase).write(WAS_LATEST_QUERY_BY_STAFF, writtenStaff);
     }
 }
