@@ -8,6 +8,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
+
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import uk.gov.hmcts.reform.iacaseapi.domain.entities.*;
 import uk.gov.hmcts.reform.iacaseapi.domain.entities.ccd.Event;
@@ -17,6 +19,7 @@ import uk.gov.hmcts.reform.iacaseapi.domain.entities.ccd.callback.PreSubmitCallb
 import uk.gov.hmcts.reform.iacaseapi.domain.entities.ccd.field.IdValue;
 import uk.gov.hmcts.reform.iacaseapi.domain.handlers.PreSubmitCallbackHandler;
 
+@Slf4j
 @Component
 public class ChangeDirectionDueMidEvent implements PreSubmitCallbackHandler<AsylumCase> {
 
@@ -51,6 +54,9 @@ public class ChangeDirectionDueMidEvent implements PreSubmitCallbackHandler<Asyl
         DynamicList directionList = asylumCase.read(AsylumCaseFieldDefinition.DIRECTION_LIST, DynamicList.class)
             .orElseThrow(() -> new IllegalStateException("directionList is missing"));
 
+        log.info("GENERAL BEFORE: direction due date mid event: {}", asylumCase.read(
+            AsylumCaseFieldDefinition.DIRECTION_EDIT_DATE_DUE, String.class));
+
         maybeDirections
             .orElse(emptyList())
             .stream()
@@ -63,6 +69,9 @@ public class ChangeDirectionDueMidEvent implements PreSubmitCallbackHandler<Asyl
                 asylumCase.write(AsylumCaseFieldDefinition.DIRECTION_EDIT_DATE_SENT, idValue.getValue().getDateSent());
             });
 
+        log.info("GENERAL AFTER: direction due date mid event: {}", asylumCase.read(
+            AsylumCaseFieldDefinition.DIRECTION_EDIT_DATE_DUE, String.class));
+
         List<Value> directionListElements = maybeDirections
             .orElse(Collections.emptyList())
             .stream()
@@ -71,6 +80,9 @@ public class ChangeDirectionDueMidEvent implements PreSubmitCallbackHandler<Asyl
 
         Collections.reverse(directionListElements);
         DynamicList newDirectionList = new DynamicList(new Value(directionList.getValue().getCode(), directionList.getValue().getCode()), directionListElements);
+
+        log.info("NEW DIRECTION LIST {}", newDirectionList);
+
         asylumCase.write(DIRECTION_LIST, newDirectionList);
 
         return new PreSubmitCallbackResponse<>(asylumCase);

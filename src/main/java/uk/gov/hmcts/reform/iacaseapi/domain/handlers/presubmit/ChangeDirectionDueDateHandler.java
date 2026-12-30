@@ -9,6 +9,8 @@ import static uk.gov.hmcts.reform.iacaseapi.domain.entities.AsylumCaseFieldDefin
 
 import java.util.*;
 import java.util.stream.Collectors;
+
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 import uk.gov.hmcts.reform.iacaseapi.domain.DateProvider;
@@ -21,6 +23,7 @@ import uk.gov.hmcts.reform.iacaseapi.domain.entities.ccd.field.IdValue;
 import uk.gov.hmcts.reform.iacaseapi.domain.handlers.PreSubmitCallbackHandler;
 import uk.gov.hmcts.reform.iacaseapi.domain.service.WaFieldsPublisher;
 
+@Slf4j
 @Component
 public class ChangeDirectionDueDateHandler implements PreSubmitCallbackHandler<AsylumCase> {
 
@@ -72,6 +75,8 @@ public class ChangeDirectionDueDateHandler implements PreSubmitCallbackHandler<A
 
                             // MidEvent does not pass temp fields
                             asylumCase.write(AsylumCaseFieldDefinition.DIRECTION_EDIT_PARTIES, idValue.getValue().getParties());
+
+                            log.info("Change direction due date handler: {}", DIRECTION_EDIT_DATE_DUE);
 
                             waFieldsPublisher.addLastModifiedDirection(
                                     asylumCase,
