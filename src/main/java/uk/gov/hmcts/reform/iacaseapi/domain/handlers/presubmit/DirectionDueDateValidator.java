@@ -119,17 +119,25 @@ public class DirectionDueDateValidator implements PreSubmitCallbackHandler<Asylu
             PreSubmitCallbackResponse<AsylumCase> response,
             Callback<AsylumCase> callback
     ) {
+        log.info("========== DUE DATE VALIDATION ==========");
+        log.info("Received date: {}", dueDate.orElse("not present"));
+        log.info("Today's date: {}", dateProvider.now());
+
         if (dueDate.isPresent()) {
-            AsylumCase asylumCase = callback.getCaseDetails().getCaseData();
             LocalDate parsedDate = LocalDate.parse(dueDate.get());
-            Optional<String> directionEditDueDate =
-                    asylumCase.read(DIRECTION_EDIT_DATE_DUE, String.class);
-            log.info("Direction edit due date, validator: {}", directionEditDueDate.orElse("not present"));
+
+            log.info("Parsed date: {}", parsedDate);
+            log.info("Is date in past: {}", parsedDate.isBefore(dateProvider.now()));
+
             if (parsedDate.isBefore(dateProvider.now())) {
                 response.addError(
                         "The date entered is not valid - this must be today or a date in the future"
                 );
+                log.info("Past date validation error added");
             }
         }
+
+        log.info("Number of validation errors: {}", response.getErrors().size());
+        log.info("=========================================");
     }
 }
